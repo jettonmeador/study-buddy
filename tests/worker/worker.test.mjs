@@ -226,3 +226,12 @@ test('ledger: the day resets at midnight UTC and old visitor entries are swept',
   assert.equal((await ledger.reserve({ keys: { visitor: 'b', network: 'n' }, limits, estimateUsd: 0.001, nowMs: nextDay })).ok, true);
   assert.ok(!store.has('v:a'), 'yesterday’s visitor entry was swept');
 });
+
+test('a reply that says "paragraph 3" reaches the page as "(para 3)"', async () => {
+  claude.mode = 'bare_paragraphs';
+  const res = await worker.fetch(chatRequest({ messages: [{ role: 'user', content: 'What should I look for?' }], visitorId: newVisitorId() }), env());
+  claude.mode = 'ok';
+  assert.equal(res.status, 200);
+  const { reply } = await res.json();
+  assert.equal(reply, 'Black blizzards are a good thing to look for in (para 3). What were the strong winds carrying up into the air (para 3)?');
+});

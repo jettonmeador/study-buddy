@@ -38,6 +38,7 @@ Student's browser  ──►  Cloudflare Worker  ──►  Claude (claude-haiku
 | `config.js` | The Worker's chat address. Empty means Demo mode only |
 | `demo-replies.js` | Demo mode's practice replies (same rules as the real tutor) |
 | `worker/src/index.js` | The Worker: origin check, size caps, limits, budget, Claude call |
+| `worker/src/citations.js` | Tidies "paragraph 3" in a reply into "(para 3)", the form the page links |
 | `worker/src/ledger.js` | Budget and rate-limit counts, kept in one Durable Object |
 | `worker/src/prompt.js` | The tutor's instructions |
 | `worker/src/reading.js` | The reading, both standard and easier versions, and the key facts each version must keep |

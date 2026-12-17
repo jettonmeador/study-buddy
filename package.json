@@ -7,7 +7,7 @@
     "check": "node scripts/check.cjs index.html teacher.html",
     "shots": "node scripts/check.cjs index.html teacher.html --shots shots/",
     "test": "node --test \"tests/**/*.test.mjs\"",
-    "test:worker": "node --test tests/worker/worker.test.mjs",
+    "test:worker": "node --test tests/worker/worker.test.mjs tests/worker/citations.test.mjs",
     "test:wrangler": "node tests/worker/wrangler-smoke.mjs",
     "test:tutor": "node tests/tutor-rules/run.mjs",
     "test:tutor:demo": "node tests/tutor-rules/run.mjs --demo",

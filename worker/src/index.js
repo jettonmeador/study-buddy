@@ -21,6 +21,7 @@
 import Anthropic from '@anthropic-ai/sdk';
 import { SYSTEM_PROMPT } from './prompt.js';
 import { BudgetKeeper } from './ledger.js';
+import { tidyCitations } from './citations.js';
 
 export { BudgetKeeper };
 
@@ -153,7 +154,8 @@ function tidyReply(text, stopReason) {
     const cut = Math.max(reply.lastIndexOf('. '), reply.lastIndexOf('? '), reply.lastIndexOf('." '));
     if (cut > 40) reply = reply.slice(0, cut + 1);
   }
-  return reply;
+  // "paragraph 3" becomes "(para 3)", the form the page links. See citations.js.
+  return tidyCitations(reply);
 }
 
 async function askClaude(env, messages) {

@@ -28,6 +28,9 @@ export async function startFakeClaude() {
     if (state.mode === 'refusal') {
       return send(200, { ...base, content: [], stop_reason: 'refusal', stop_details: { type: 'refusal', category: null, explanation: null } });
     }
+    if (state.mode === 'bare_paragraphs') {
+      return send(200, { ...base, stop_reason: 'end_turn', content: [{ type: 'text', text: 'Black blizzards are a good thing to look for in paragraph 3. What were the strong winds carrying up into the air (para 3)?' }] });
+    }
     send(200, {
       ...base,
       content: [{ type: 'text', text: 'Good question. Look at the second paragraph again (para 2). What did farmers do to the grass?' }],
