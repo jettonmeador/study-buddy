@@ -1,0 +1,41 @@
+# Sends the 10 tricky student messages in tests/tutor-rules/cases.json to the
+# live tutor and checks each reply. Run it from the Actions tab after the
+# Worker is deployed. It uses about 10 messages from the daily budget.
+name: Test the tutor's rules
+
+on:
+  workflow_dispatch:
+    inputs:
+      worker_url:
+        description: "Your Worker's chat address, ending in /chat"
+        required: true
+      judge:
+        description: "Also ask Claude to grade each reply (needs the ANTHROPIC_API_KEY secret)"
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+jobs:
+  tutor-rules:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install
+        run: npm ci
+        working-directory: worker
+      - name: Run the 10 tricky messages
+        run: node tests/tutor-rules/run.mjs ${{ inputs.judge && '--judge' || '' }}
+        env:
+          WORKER_URL: ${{ inputs.worker_url }}
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+      - name: Save the results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: tutor-rules-results
+          path: tests/tutor-rules/results/

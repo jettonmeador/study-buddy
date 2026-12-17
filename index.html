@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Study Buddy: The Dust Bowl</title>
+<meta name="description" content="Read a short passage about the Dust Bowl and talk it through with Study Buddy, an AI reading tutor for grade 8 social studies.">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="icon" href="favicon.ico" sizes="any">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;1,9..144,400&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="tokens.css">
+<link rel="stylesheet" href="components.css">
+<link rel="stylesheet" href="app.css">
+</head>
+<body class="tl-base">
+<a class="sb-skip" href="#reading">Skip to the reading</a>
+<a class="sb-skip" href="#chat">Skip to the chat</a>
+
+<header class="tl-nav">
+  <div class="tl-nav__inner">
+    <span class="tl-nav__brand sb-brand">
+      <img src="assets/logo-mark.svg" alt="" width="40" height="40">
+      <span class="sb-brand__text">Study Buddy</span>
+    </span>
+    <p class="sb-course">Grade 8 social studies</p>
+  </div>
+</header>
+
+<main class="sb-layout">
+  <!-- ============ Left: the reading ============ -->
+  <article class="sb-reading" id="reading" tabindex="-1" aria-labelledby="reading-title">
+    <figure class="sb-hero">
+      <svg class="sb-hero__art" viewBox="0 0 800 340" role="img" aria-labelledby="hero-t">
+        <title id="hero-t">Illustration: a small 1930s farmhouse and windmill on the flat plains, as a huge dark dust cloud rolls toward them.</title>
+        <rect width="800" height="340" fill="#FDF4DA"/>
+        <circle cx="664" cy="78" r="30" fill="#FAF8F3" stroke="#FBBF24" stroke-width="4"/>
+        <rect y="262" width="800" height="40" fill="#FAF8F3"/>
+        <g class="sb-hero__cloud">
+          <path d="M0 290V74c38-32 92-40 132-16 30-36 98-42 130 2 40-20 92-6 100 40 40-4 70 26 64 66 32 12 46 48 30 76 14 14 14 32 9 48z" fill="#1F2421"/>
+          <path d="M70 150c4-30 40-46 68-28M196 118c8-30 52-40 76-14M318 168c6-22 36-30 54-12" fill="none" stroke="#FAF8F3" stroke-width="2.5" stroke-linecap="round"/>
+          <path d="M0 290v-88c26-26 62-28 86-10 20-30 64-32 84-6 26-20 66-16 78 10 22-14 58-10 64 16 24-8 50 2 54 24 20-2 40 12 38 30 16 0 30 10 28 24z" fill="#FBBF24"/>
+          <path d="M60 250c4-20 32-30 52-16M176 236c6-20 36-26 54-10M290 258c4-14 24-20 38-8" fill="none" stroke="#1F2421" stroke-width="2" stroke-linecap="round"/>
+        </g>
+        <path d="M444 280v-20M470 280v-22M496 280v-19" stroke="#1F2421" stroke-width="4" stroke-linecap="round"/>
+        <path d="M440 266h60" stroke="#1F2421" stroke-width="2"/>
+        <path d="M428 290c22-20 58-24 84-8 6 4 10 8 12 8z" fill="#FBBF24" stroke="#1F2421" stroke-width="1.5" stroke-linejoin="round"/>
+        <rect x="592" y="184" width="12" height="26" fill="#FAF8F3" stroke="#1F2421" stroke-width="1.5"/>
+        <rect x="524" y="214" width="96" height="62" fill="#FAF8F3" stroke="#1F2421" stroke-width="1.5"/>
+        <path d="M512 218l60-42 60 42z" fill="#0F766E" stroke="#1F2421" stroke-width="1.5" stroke-linejoin="round"/>
+        <rect x="537" y="230" width="18" height="16" fill="#FDF4DA" stroke="#1F2421" stroke-width="1.5"/>
+        <rect x="589" y="230" width="18" height="16" fill="#FDF4DA" stroke="#1F2421" stroke-width="1.5"/>
+        <path d="M546 230v16M598 230v16" stroke="#1F2421" stroke-width="1.2"/>
+        <rect x="563" y="244" width="18" height="32" fill="#FBBF24" stroke="#1F2421" stroke-width="1.5"/>
+        <path d="M600 288c16-12 40-12 60-4" fill="none" stroke="#1F2421" stroke-width="1.5" stroke-linecap="round"/>
+        <path d="M704 280l14-128 14 128M708 244h20M712 208h12M706 262l22-18M710 226l16-18" fill="none" stroke="#1F2421" stroke-width="2" stroke-linejoin="round"/>
+        <g stroke="#1F2421" stroke-width="1.5" stroke-linejoin="round" fill="#FAF8F3">
+          <path d="M718 150l-6-36 12 0z"/>
+          <path d="M718 150l36-6 0 12z"/>
+          <path d="M718 150l6 36-12 0z"/>
+          <path d="M718 150l-36 6 0-12z"/>
+        </g>
+        <path d="M722 150h34l8-10v20l-8-10" fill="#0F766E" stroke="#1F2421" stroke-width="1.5" stroke-linejoin="round"/>
+        <circle cx="718" cy="150" r="4" fill="#1F2421"/>
+        <path d="M0 296c80-14 160-14 240 0s160 14 240 0 160-14 240 0c30 5 60 6 80 4v44H0z" fill="#0F766E"/>
+        <path d="M80 318c8-5 16-5 24 0M400 326c8-5 16-5 24 0M650 316c8-5 16-5 24 0" fill="none" stroke="#FAF8F3" stroke-width="2.5" stroke-linecap="round"/>
+      </svg>
+    </figure>
+
+    <div class="sb-reading__body">
+      <p class="tl-label">The reading · 6 paragraphs</p>
+      <h1 class="tl-h2 sb-reading__title" id="reading-title">The Dust Bowl: when the sky turned black</h1>
+      <hr class="tl-accent-rule">
+      <p class="tl-lead sb-reading__lead">Read all 6 paragraphs first. Then ask Study Buddy to quiz you, explain a word, or check your summary.</p>
+      <p class="sb-jump"><a href="#chat">Go to Study Buddy</a></p>
+
+      <ol class="sb-paras">
+            <li class="sb-para" id="para-1" tabindex="-1"><span class="sb-para__num"><span class="sb-visually-hidden">Paragraph </span>1</span><p>In the early 1900s, thousands of families moved to the southern Great Plains, a flat, dry region that includes parts of Oklahoma, Texas, Kansas, Colorado and New Mexico. Laws like the Homestead Act offered them land if they would live on it and farm it. For thousands of years, thick prairie grass had covered this land. Its deep, tangled roots held the soil in place and trapped moisture, even through dry years and strong winds.</p></li>
+            <li class="sb-para" id="para-2" tabindex="-1"><span class="sb-para__num"><span class="sb-visually-hidden">Paragraph </span>2</span><p>During World War I, Europe needed food, and the price of wheat rose. Farmers on the Plains wanted to grow as much wheat as they could. New gasoline tractors let one farmer plow far more land than a horse team could. Through the 1910s and 1920s, millions of acres of grassland were plowed up and planted with wheat. Historians call this the Great Plow-Up. When wheat prices fell in the late 1920s, many farmers plowed even more land to try to earn the same amount of money.</p></li>
+            <li class="sb-para" id="para-3" tabindex="-1"><span class="sb-para__num"><span class="sb-visually-hidden">Paragraph </span>3</span><p>Then, in 1931, a long drought began. With little rain, the wheat died and the bare soil dried into fine dust. The strong Plains winds lifted the loose topsoil into the air and carried it away. Huge, dark dust storms, called black blizzards, rolled across the land. Families stuffed wet rags around doors and windows, but dust still covered their food and beds. Animals choked in the fields, and many people became sick with a lung illness called dust pneumonia.</p></li>
+            <li class="sb-para" id="para-4" tabindex="-1"><span class="sb-para__num"><span class="sb-visually-hidden">Paragraph </span>4</span><p>The worst storm came on April 14, 1935, a day remembered as Black Sunday. A giant wall of dust swept across the Plains and turned the afternoon as dark as night. People caught outside could not see their own hands. The next day, a news reporter used the words “dust bowl” to describe the region, and the name stuck. The dust did not stay on the Plains. A storm in May 1934 had already carried dust as far east as Chicago, Washington, D.C., and New York City.</p></li>
+            <li class="sb-para" id="para-5" tabindex="-1"><span class="sb-para__num"><span class="sb-visually-hidden">Paragraph </span>5</span><p>Many families lost their farms because they could not grow crops or pay their bills. During the 1930s, up to 2.5 million people moved out of the Plains states. Many headed west to California, hoping to find work picking fruit and cotton. There, they were often called “Okies,” even if they did not come from Oklahoma, and they were not always welcome. Jobs were hard to find, and many migrants lived in crowded camps. Still, most Plains families stayed and tried to hold on to their land.</p></li>
+            <li class="sb-para" id="para-6" tabindex="-1"><span class="sb-para__num"><span class="sb-visually-hidden">Paragraph </span>6</span><p>The federal government stepped in to help. In 1935, Congress created the Soil Conservation Service, led by scientist Hugh Hammond Bennett. It taught farmers, and often paid them, to protect the soil by plowing along the curves of the land, called contour plowing, and by rotating crops. A government program also planted more than 100 million trees in long rows called shelterbelts to slow the wind. When steady rain finally returned in the fall of 1939, the land began to heal. The Dust Bowl taught Americans that the way people use the land can turn a natural drought into a disaster.</p></li>
+      </ol>
+
+      <p class="tl-small sb-sources">Written by Tideline Learning Studio. Facts checked against PBS American Experience, the National Weather Service, the Encyclopedia of Oklahoma History and Culture, and historians Donald Worster and Timothy Egan. <a href="https://github.com/jettonmeador/study-buddy/blob/main/SOURCES.md">See all sources</a>.</p>
+    </div>
+  </article>
+
+  <!-- ============ Right: the tutor ============ -->
+  <section class="sb-chat tl-card tl-card--accent" id="chat" tabindex="-1" aria-labelledby="chat-title">
+    <div class="sb-chat__head">
+      <h2 class="tl-card__title sb-chat__title" id="chat-title">Ask Study Buddy</h2>
+      <span class="tl-tag tl-tag--gold" id="mode-tag" hidden>Demo mode</span>
+      <button type="button" class="tl-btn tl-btn--quiet tl-btn--sm sb-clear" id="clear">Clear chat</button>
+    </div>
+
+    <p class="sb-demo-note" id="demo-note" hidden><span class="tl-tag tl-tag--gold sb-demo-note__tag">Demo mode</span> Practice replies written ahead of time, not a live AI.</p>
+
+    <details class="sb-about">
+      <summary><span class="sb-about__lead">An AI tutor for this reading only. It can make mistakes, and nothing is saved.</span> <span class="sb-about__more">More about Study Buddy</span></summary>
+      <div class="tl-callout tl-callout--tip sb-about__body">
+        <span class="tl-callout__title">About Study Buddy</span>
+        <p>Study Buddy is an AI tutor that only knows this reading. It asks questions to help you think instead of giving you answers. It can make mistakes, so check what it says against the paragraphs.</p>
+        <p>It isn’t a person, and it can’t help with other homework. Please don’t share your name or other personal details. Nothing is saved, and the chat clears when you close this tab.</p>
+      </div>
+    </details>
+
+    <ol class="sb-log" id="log" aria-label="Conversation with Study Buddy"></ol>
+
+    <div class="sb-starters" role="group" aria-label="Ways to start">
+      <button type="button" class="tl-btn tl-btn--secondary sb-starter" data-starter="quiz">Quiz me</button>
+      <button type="button" class="tl-btn tl-btn--secondary sb-starter" data-starter="word">Explain a word</button>
+      <button type="button" class="tl-btn tl-btn--secondary sb-starter" data-starter="summary">Check my summary</button>
+    </div>
+
+    <form class="sb-form" id="form" novalidate>
+      <label class="tl-label-text" for="message">Your message</label>
+      <textarea class="tl-input sb-input" id="message" name="message" rows="2" maxlength="600" aria-describedby="message-hint" autocomplete="off"></textarea>
+      <div class="sb-form__row">
+        <p class="tl-hint" id="message-hint">Enter sends. Shift and Enter add a new line. <span id="count">0</span> of 600 characters.</p>
+        <button type="submit" class="tl-btn tl-btn--primary" id="send">Send</button>
+      </div>
+    </form>
+
+    <div class="sb-visually-hidden" id="announcer" aria-live="polite" aria-atomic="true"></div>
+  </section>
+</main>
+
+<a class="tl-btn tl-btn--primary sb-back" id="back-to-chat" href="#chat" hidden>Back to the chat</a>
+
+<footer class="sb-footer">
+  <p class="tl-fine">Made by Tideline Learning Studio. Study Buddy uses Claude, an AI model made by Anthropic.</p>
+</footer>
+
+<script src="config.js"></script>
+<script src="demo-replies.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

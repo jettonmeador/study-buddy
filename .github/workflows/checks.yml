@@ -1,0 +1,30 @@
+# Runs on every push: the Worker tests, the reading and Demo mode tests,
+# and the Tideline brand check (contrast, phone width, tokens).
+name: Checks
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install the Worker packages
+        run: npm ci
+        working-directory: worker
+      - name: Install Playwright for the brand check
+        run: npm install && npx playwright install --with-deps chromium
+      - name: Tests (Worker, reading sync, Demo mode)
+        run: npm test
+      - name: Tutor rules in Demo mode
+        run: npm run test:tutor:demo
+      - name: Brand check
+        run: npm run check

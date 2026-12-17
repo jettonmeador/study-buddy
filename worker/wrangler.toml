@@ -1,0 +1,35 @@
+# Cloudflare settings for the Study Buddy Worker. See ../DEPLOY.md.
+name = "study-buddy-dust-bowl"
+main = "src/index.js"
+compatibility_date = "2026-12-01"
+compatibility_flags = ["nodejs_compat"]
+
+# Settings you can change. Change them here, then run: npx wrangler deploy
+[vars]
+# The only website allowed to use this Worker. No slash at the end, no path.
+ALLOWED_ORIGINS = "https://jettonmeador.github.io"
+MODEL = "claude-haiku-5-5"
+MAX_TOKENS = "300"
+MAX_MESSAGE_CHARS = "600"
+MESSAGES_PER_HOUR = "20"
+NETWORK_MESSAGES_PER_HOUR = "300"
+DAILY_BUDGET_USD = "1.00"
+DAILY_MESSAGE_CAP = "3000"
+PRICE_INPUT_PER_MTOK = "0.10"
+PRICE_OUTPUT_PER_MTOK = "0.50"
+
+# The API key is NOT here. Add it as a secret:  npx wrangler secret put ANTHROPIC_API_KEY
+
+# One small database that keeps the budget and rate-limit counts.
+[[durable_objects.bindings]]
+name = "BUDGET"
+class_name = "BudgetKeeper"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["BudgetKeeper"]
+
+# Cloudflare's request logs are off, so no student requests (or network
+# addresses) are kept in logs. Turn on for a short time only if troubleshooting.
+[observability]
+enabled = false
