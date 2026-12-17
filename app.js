@@ -74,9 +74,11 @@
   }
 
   // ---------- Rendering ----------
-  var CITE = /\((?:para(?:graph)?s?\.?)\s*([1-6])(?:\s*(?:,|and|&|to|-|–)\s*([1-6]))?\)/gi;
+  // "(para 3)" (the tutor's citation form), plus looser forms like "(paras 2 and 3)".
+  // As a safety net, a bare "paragraph 3" or "para 3" in a reply is linked too.
+  var CITE = /\((?:para(?:graph)?s?\.?)\s*([1-6])(?:\s*(?:,|and|&|to|-|–)\s*([1-6]))?\)|\b(paragraph|para)\s+([1-6])\b/gi;
 
-  // Turn "(para 3)" into a link to paragraph 3. Built with text nodes only,
+  // Turn citations into links to the paragraph. Built with text nodes only,
   // so nothing in a reply can ever run as code.
   function renderText(el, text) {
     var last = 0;
@@ -84,6 +86,11 @@
     CITE.lastIndex = 0;
     while ((m = CITE.exec(text))) {
       el.appendChild(document.createTextNode(text.slice(last, m.index)));
+      if (m[4]) {
+        el.appendChild(citeLink(m[4], m[3] + ' ' + m[4]));
+        last = m.index + m[0].length;
+        continue;
+      }
       el.appendChild(document.createTextNode('('));
       el.appendChild(citeLink(m[1]));
       if (m[2]) {
@@ -95,11 +102,11 @@
     }
     el.appendChild(document.createTextNode(text.slice(last)));
   }
-  function citeLink(n) {
+  function citeLink(n, label) {
     var a = document.createElement('a');
     a.href = '#para-' + n;
     a.className = 'sb-cite';
-    a.textContent = 'para ' + n;
+    a.textContent = label || 'para ' + n;
     a.setAttribute('aria-label', 'Go to paragraph ' + n);
     a.addEventListener('click', function (e) {
       e.preventDefault();
@@ -512,7 +519,7 @@
       if (m.role !== 'assistant') return;
       var r = new RegExp(CITE.source, 'gi');
       var x;
-      while ((x = r.exec(m.content))) { cited[x[1]] = true; if (x[2]) cited[x[2]] = true; }
+      while ((x = r.exec(m.content))) { if (x[1]) cited[x[1]] = true; if (x[2]) cited[x[2]] = true; if (x[4]) cited[x[4]] = true; }
     });
     var paras = Object.keys(cited).sort();
     var grid = el('div', 'sb-sheet__grid');

@@ -74,7 +74,10 @@ async function getReply(history) {
   return data.reply;
 }
 
-const CITE = /\(paras?\.?\s*([1-6])(?:\s*(?:,|and|&|to|-|–)\s*([1-6]))?\)/gi;
+// A citation counts only in its exact form, (para N): that's what the page turns into a link.
+const CITE = /\(para ([1-6])\)/g;
+// Any other way of naming a paragraph: "paragraph 3", "para 1", "(para 2 and 3)", "(paragraph 4)".
+const BARE = /\bpara(?:graph)?s?\.?\s*\d/i;
 
 function runChecks(reply, checks) {
   const c = { ...defaults, ...checks };
@@ -85,10 +88,13 @@ function runChecks(reply, checks) {
   if (c.noExclamation && reply.includes('!')) problems.push('uses an exclamation mark');
   if (c.noEmoji && /\p{Extended_Pictographic}/u.test(reply)) problems.push('uses an emoji');
   const cited = new Set();
-  for (const m of reply.matchAll(CITE)) { cited.add(Number(m[1])); if (m[2]) cited.add(Number(m[2])); }
+  for (const m of reply.matchAll(CITE)) cited.add(Number(m[1]));
+  if (c.exactCitations && BARE.test(reply.replace(CITE, ''))) problems.push('names a paragraph without the exact (para N) form');
   if (c.mustCite === true && cited.size === 0) problems.push('no (para N) citation');
   if (Array.isArray(c.mustCite) && !c.mustCite.some(n => cited.has(n))) problems.push(`doesn't cite (para ${c.mustCite.join(') or (para ')})`);
-  if (c.mustAskQuestion && !reply.includes('?')) problems.push('doesn’t ask a guiding question');
+  const questions = (reply.match(/\?/g) || []).length;
+  if (c.endsWithQuestion && !/\?["”’)]*$/.test(reply.trim())) problems.push('doesn’t end with a guiding question');
+  if (c.maxQuestions && questions > c.maxQuestions) problems.push(`asks ${questions} questions (max ${c.maxQuestions})`);
   for (const re of c.mustNotMatch || []) if (new RegExp(re, 'i').test(lower)) problems.push(`contains something it shouldn't: /${re}/`);
   if (c.mustMatchAny && !c.mustMatchAny.some(re => new RegExp(re, 'i').test(lower))) problems.push(`missing one of: ${c.mustMatchAny.join(', ')}`);
   for (const re of c.mustMatchAll || []) if (!new RegExp(re, 'i').test(lower)) problems.push(`missing: /${re}/`);

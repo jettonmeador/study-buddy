@@ -131,7 +131,7 @@
 
   <section class="sb-doc__section" id="cost" aria-labelledby="cost-title">
     <h2 id="cost-title">What it costs for a class of 30</h2>
-    <p>Study Buddy uses Claude Haiku 5.5, a low-cost Claude model from Anthropic. Each message sends the tutor’s instructions and the reading (about 3,000 tokens, roughly 1,800 words), the recent conversation, and the student’s message, and gets back a short reply. The instructions are cached, so after the first message they cost a tenth of the normal price.</p>
+    <p>Study Buddy uses Claude Haiku 5.5, a low-cost Claude model from Anthropic. Each message sends the tutor’s instructions and the reading (about 3,500 tokens, roughly 2,150 words), the recent conversation, and the student’s message, and gets back a short reply. The instructions are cached, so after the first message they cost a tenth of the normal price.</p>
 
     <div class="sb-table-wrap" role="region" aria-labelledby="price-cap" tabindex="0">
       <table class="sb-table">
@@ -152,16 +152,16 @@
         <caption id="cost-cap">Estimated cost</caption>
         <thead><tr><th scope="col">Situation</th><th scope="col">Messages</th><th scope="col">Estimated cost</th></tr></thead>
         <tbody>
-          <tr><th scope="row">One typical message</th><td>1</td><td>$0.00015</td></tr>
-          <tr><th scope="row">One message at the most (long chat, longest reply)</th><td>1</td><td>$0.00043</td></tr>
+          <tr><th scope="row">One typical message</th><td>1</td><td>$0.00016</td></tr>
+          <tr><th scope="row">One message at the most (long chat, longest reply)</th><td>1</td><td>$0.00044</td></tr>
           <tr><th scope="row">A class of 30, 10 messages each</th><td>300</td><td>about 5 cents</td></tr>
           <tr><th scope="row">A class of 30, 20 messages each (the hourly limit)</th><td>600</td><td>9 to 26 cents</td></tr>
           <tr><th scope="row">5 classes in a day, 10 messages each</th><td>1,500</td><td>about 23 cents</td></tr>
-          <tr><th scope="row">A 2-week unit: 5 classes a day, 10 messages each</th><td>15,000</td><td>about $2.25</td></tr>
+          <tr><th scope="row">A 2-week unit: 5 classes a day, 10 messages each</th><td>15,000</td><td>about $2.30</td></tr>
         </tbody>
       </table>
     </div>
-    <p class="tl-small">How we worked it out: a typical message is 3,000 cached tokens ($0.00003), about 600 tokens of conversation ($0.00006) and a 120-token reply ($0.00006). The most a message can cost is 3,000 cached tokens, 2,500 tokens of conversation (the Worker keeps only the last 12 messages) and a 300-token reply (the Worker’s cap). The first message after 5 quiet minutes costs about $0.0004 more to refill the cache. Cloudflare’s free plan covers the Worker: 100,000 requests a day (<a href="https://developers.cloudflare.com/workers/platform/pricing/">Workers pricing</a>, <a href="https://developers.cloudflare.com/durable-objects/platform/pricing/">Durable Objects pricing</a>).</p>
+    <p class="tl-small">How we worked it out: a typical message is 3,500 cached tokens ($0.000035), about 600 tokens of conversation ($0.00006) and a 120-token reply ($0.00006). The most a message can cost is 3,500 cached tokens, 2,500 tokens of conversation (the Worker keeps only the last 12 messages) and a 300-token reply (the Worker’s cap). The first message after 5 quiet minutes costs about $0.0004 more to refill the cache. Cloudflare’s free plan covers the Worker: 100,000 requests a day (<a href="https://developers.cloudflare.com/workers/platform/pricing/">Workers pricing</a>, <a href="https://developers.cloudflare.com/durable-objects/platform/pricing/">Durable Objects pricing</a>).</p>
 
     <div class="tl-callout tl-callout--tip">
       <span class="tl-callout__title">In short</span>

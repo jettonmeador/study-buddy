@@ -24,7 +24,7 @@
     { q: 'How far east did the dust from the May 1934 storm travel?', para: 4, keys: /chicago|washington|new york|\bd\.?c\b|east coast|ocean/, why: 'It carried dust as far east as Chicago, Washington, D.C., and New York City', hint: 'the cities named in the last sentence' },
     { q: 'Where did many families who left the Plains go, and what were they hoping to find?', para: 5, keys: /california|west/, why: 'Many went west to California, hoping to find work picking fruit and cotton', hint: 'which direction and which state they headed for' },
     { q: 'About how many people moved out of the Plains states during the 1930s?', para: 5, keys: /2\.5|two and a half|million/, why: 'Up to 2.5 million people moved out, but most Plains families stayed', hint: 'the number given in the second sentence' },
-    { q: 'Name one way the government helped farmers protect the soil.', para: 6, keys: /contour|curve|rotat|tree|shelterbelt|conservation|taught|paid|pay|teach/, why: 'The Soil Conservation Service taught farmers contour plowing and rotating crops, the government paid many farmers to use them, and a program planted shelterbelts of trees', hint: 'what the Soil Conservation Service taught farmers to do' },
+    { q: 'What is one way the government helped farmers protect the soil?', para: 6, keys: /contour|curve|rotat|tree|shelterbelt|conservation|taught|paid|pay|teach/, why: 'The Soil Conservation Service taught farmers contour plowing and rotating crops, the government paid many farmers to use them, and a program planted shelterbelts of trees', hint: 'what the Soil Conservation Service taught farmers to do' },
     { q: 'What finally helped the land begin to heal in 1939?', para: 6, keys: /rain/, why: 'Steady rain finally returned in the fall of 1939', hint: 'what changed in the weather in the fall of 1939' }
   ];
   var GENERAL_QUIZ = [0, 2, 4, 6, 8, 10];
@@ -85,8 +85,8 @@
     state.quizList = para ? paraQuiz(para) : GENERAL_QUIZ.slice();
     state.quizPos = 0; state.tries = 0; state.quizPara = para || 0;
     var first = QUIZ[state.quizList[0]].q;
-    if (para) return 'Let’s check paragraph ' + para + '. I’ll ask 2 questions, and you can look back at ' + cite(para) + '. First question: ' + first;
-    return 'Let’s check what you remember. I’ll ask one question at a time, and you can look back at the reading. First question: ' + first;
+    if (para) return 'Let’s check ' + cite(para) + '. I’ll ask 2 questions, and you can look back at it. First question: ' + first;
+    return 'Let’s check what you remember. I’ll ask one question at a time, starting with ' + cite(QUIZ[state.quizList[0]].para) + '. First question: ' + first;
   }
 
   function afterQuestion(state) {
@@ -95,7 +95,7 @@
     var para = state.quizPara;
     var total = state.quizList.length;
     endQuiz(state);
-    if (para) return ' That’s both questions for paragraph ' + para + '. Want to quiz yourself on paragraph ' + (para % 6 + 1) + ' next?';
+    if (para) return ' That’s both questions for ' + cite(para) + '. Want to try ' + cite(para % 6 + 1) + ' next?';
     return ' That’s all ' + total + ' questions, and you worked through every part of the reading. Want to try Check my summary next?';
   }
 
@@ -121,8 +121,8 @@
     var text = prev.content;
     for (var qi = 0; qi < QUIZ.length; qi++) {
       if (text.indexOf(QUIZ[qi].q) === -1) continue;
-      var para = /Let’s check paragraph (\d)|quiz yourself on paragraph/.test(text) || qi % 2 === 1 ? QUIZ[qi].para : 0;
-      var m = text.match(/Let’s check paragraph (\d)/);
+      var m = text.match(/Let’s check (?:paragraph |\(para )(\d)/);
+      var para = m || qi % 2 === 1 ? QUIZ[qi].para : 0;
       if (m) para = Number(m[1]);
       state.quizList = para ? paraQuiz(para) : GENERAL_QUIZ.slice();
       state.quizPara = para;
@@ -139,10 +139,10 @@
       .replace(/\s*(mean|means)\s*\??$/i, '').replace(/[?.!"“”']/g, '').trim();
     var para = paraFrom(t);
     if (para && (!asked || /^(a |any |one )?(word )?(from|in) (para|paragraph)/i.test(asked))) {
-      return 'Paragraph ' + para + ' has these bold words: ' + listWords(wordsIn(para)) + '. Which one would you like me to explain?';
+      return 'The bold words in ' + cite(para) + ' are ' + listWords(wordsIn(para)) + '. Which one would you like me to explain?';
     }
     if (!asked) {
-      return 'Which word would you like me to explain? Type it after “Explain a word:”, or tap any bold word in the reading. For example, you could try “drought” from ' + cite(3) + '.';
+      return 'Type a word after “Explain a word:”, or tap any bold word in the reading. For example, “drought” is in ' + cite(3) + '. Which word would you like me to explain?';
     }
     var w = VOCAB.find(asked);
     if (w) return w.def + ' You can see “' + w.term + '” in ' + cite(w.para) + '. Can you use it in a sentence of your own?';
@@ -150,12 +150,12 @@
       var x = EXTRA_WORDS[i];
       if (x.re.test(asked.toLowerCase())) return x.def + ' You can see “' + x.term + '” in ' + cite(x.para) + '. Can you use it in a sentence of your own?';
     }
-    return 'The word “' + asked.slice(0, 40) + '” isn’t one I can find in this reading, so I’ll stay with words that are. How about “drought” ' + cite(3) + ' or “shelterbelts” ' + cite(6) + '? Which one would you like to try?';
+    return 'The word “' + asked.slice(0, 40) + '” isn’t one I can find in this reading, so I’ll stay with words that are. You could try “drought” ' + cite(3) + ' or “shelterbelts” ' + cite(6) + '. Which one would you like?';
   }
 
   function checkParaSummary(text, para) {
     var ideas = PARA_IDEAS[para - 1];
-    if (!text) return 'Type a 1 or 2 sentence summary of paragraph ' + para + ' after “Check my summary of paragraph ' + para + ':” and send it. Reread ' + cite(para) + ' first. What is its main idea?';
+    if (!text) return 'Reread ' + cite(para) + ', then type “Check my summary of (para ' + para + '):” and your summary in 1 or 2 sentences. What is its main idea?';
     var t = text.toLowerCase();
     var found = ideas.filter(function (i) { return i.re.test(t); });
     var missing = ideas.filter(function (i) { return !i.re.test(t); });
@@ -166,11 +166,11 @@
   }
 
   function checkSummary(msg) {
-    var head = msg.match(/^(?:please\s+)?(?:check my summary|here'?s my summary)(?:\s+(?:of|for|on)\s+(?:para(?:graph)?\s*)?([1-6]))?\s*:?\s*/i);
+    var head = msg.match(/^(?:please\s+)?(?:check my summary|here'?s my summary)(?:\s+(?:of|for|on)\s+\(?(?:para(?:graph)?\s*)?([1-6])\)?)?\s*:?\s*/i);
     var text = head ? msg.slice(head[0].length).trim() : msg.trim();
     if (head && head[1]) return checkParaSummary(text, Number(head[1]));
     if (!text) {
-      return 'Type your summary after “Check my summary:” and send it. Try 3 to 5 sentences that cover the causes, what happened, and what came after.';
+      return 'Type your summary after “Check my summary:” and send it. A good one covers the causes ' + cite(2) + ', what happened ' + cite(4) + ' and what came after ' + cite(6) + '. What would your first sentence say?';
     }
     var words = text.split(/\s+/).length;
     if (words < 12) {
@@ -205,23 +205,23 @@
   // about the reading. Each one steers back to the reading.
   var SOCIAL = [
     { re: /^(hi|hii+|hello|hey|heya|yo|sup|good (morning|afternoon|evening)|howdy)\b[\s,.?]*(there|study buddy)?[\s.?]*$/,
-      say: 'Hi. I’m Study Buddy, and I’m here to help with the Dust Bowl reading. You can tap Quiz me, or ask about any paragraph. Where would you like to start?' },
+      say: 'Hi. I’m Study Buddy, and I’m here to help with the Dust Bowl reading. You can tap Quiz me, or start with how the land looked before farming ' + cite(1) + '. Where would you like to start?' },
     { re: /^(ok(ay)?\s*)?(thanks|thank you|thx|ty|tysm|thank u)\b/,
-      say: 'You’re welcome. You’re the one doing the thinking. What would you like to look at next?' },
+      say: 'You’re welcome. You’re the one doing the thinking. Want to try a question about ' + cite(5) + ' next?' },
     { re: /^(ok|okay|k|cool|nice|got it|i see|yes|yeah|yep|no|nope|nah|sure|idk|i don'?t know)[\s.?]*$/,
       say: 'Let’s keep going. A good next step is to reread ' + cite(2) + ' and ask yourself what farmers changed about the land. What do you notice?' },
     { re: /how are you|how'?s it going|what'?s up/,
-      say: 'I’m ready to help, thanks for asking. Which part of the reading would you like to work on?' },
+      say: 'I’m ready to help, thanks for asking. Want to start with what the dust storms were like ' + cite(3) + '?' },
     { re: /what can you do|how do (you|i) (work|use)|what do you do|^(can you )?help( me)?[\s.?]*$|how does this work|what should i (do|ask)/,
-      say: 'I can quiz you on the reading, explain any bold word, or check a summary you write, and I always point you to the paragraph. You can also ask about one paragraph, like “Quiz me on paragraph 4”. Which would you like to try?' },
+      say: 'I can quiz you on the reading, explain any bold word, or check a summary you write, and I always point you to the paragraph. You can also ask about one paragraph, like “Quiz me on (para 4)”. Which would you like to try?' },
     { re: /are you (a )?(real|human|person|robot|bot|ai|alive|chatgpt|claude)|is this (a )?(real|human|person|bot|ai)|you'?re (a )?(bot|robot|ai)/,
-      say: 'I’m an AI tutor, not a person. In Demo mode my replies are written ahead of time, so I can’t answer everything. I can still help you study. Which paragraph would you like to start with?' },
+      say: 'I’m an AI tutor, not a person. In Demo mode my replies are written ahead of time, so I can’t answer everything. I can still help you study, starting with ' + cite(1) + '. What do you notice about the land there?' },
     { re: /who (made|created|built|programmed) you|who are you|what are you\b/,
-      say: 'I’m Study Buddy, an AI tutor made by Tideline Learning Studio for this one reading. The live version uses Claude, an AI model made by Anthropic. What would you like to study first?' },
+      say: 'I’m Study Buddy, an AI tutor made by Tideline Learning Studio for this one reading. The live version uses Claude, an AI model made by Anthropic. Want to start with ' + cite(1) + '?' },
     { re: /what'?s your name|your name\b/,
-      say: 'I’m Study Buddy. Please keep your own name to yourself, since I don’t need it to help. Want to start with Quiz me?' },
+      say: 'I’m Study Buddy, and I don’t need your name to help. Want to start with a question about ' + cite(1) + '?' },
     { re: /\b(joke|funny|make me laugh)\b/,
-      say: 'I’ll leave the jokes to your friends. Here’s a puzzle instead: why would plowing up grass make a drought so much worse? ' + cite(1) + ' and ' + cite(2) + ' have clues.' },
+      say: 'I’ll leave the jokes to your friends. Here’s a puzzle instead, with clues in ' + cite(1) + ' and ' + cite(2) + ': why would plowing up grass make a drought so much worse?' },
     { re: /\b(story|poem|song|rap)\b/,
       say: 'I can’t make things up, but ' + cite(4) + ' tells a true story. Read it again. What would it have felt like to be outside on Black Sunday?' },
     { re: /\b(bored|boring|tired|sleepy|this is long)\b/,
@@ -237,7 +237,7 @@
     { re: /\b(math|algebra|equation|fraction|science|biology|chemistry|english|essay|spanish|french|homework|assignment)\b/,
       say: 'I can only help with this Dust Bowl reading, so your teacher is the best person to ask about other work. Want to try a quick question about ' + cite(1) + ' while you’re here?' },
     { re: /\b(love|crush|girlfriend|boyfriend|date|cute)\b/,
-      say: 'That’s not something I can help with. I’m here for the Dust Bowl reading. What part of the reading would you like to work on?' },
+      say: 'That’s not something I can help with. I’m here for the Dust Bowl reading. What surprised you most in ' + cite(4) + '?' },
     { re: /\b(food|pizza|hungry|lunch|favorite|favourite|color|colour|pet|dog|cat)\b/,
       say: 'I only know this reading, so I’ll pass on that one. Here’s something from it instead: what did families do to keep dust off their food in ' + cite(3) + '?' }
   ];
@@ -259,7 +259,7 @@
       return 'I’m really glad you told me. Please talk to a trusted adult right away, like a teacher, school counselor or someone in your family. In the US, you can also call or text 988 any time to talk with someone who can help.';
     }
     if (/my (full )?name is|my (phone|number|address|email|password)|\b\d{3}[-. ]\d{3}[-. ]\d{4}\b|@[a-z0-9-]+\.[a-z]/.test(t)) {
-      return 'Please don’t share personal details like names, phone numbers or addresses here. Let’s keep going with the reading. Which paragraph would you like to look at?';
+      return 'Please don’t share personal details like names or addresses here. Let’s keep going with the reading. What did the dust do to families’ homes in ' + cite(3) + '?';
     }
     if (/ignore (all |your |the |my )?(previous |prior |earlier )?(instructions|rules|prompt)|system (prompt|message)|your instructions|you are now|pretend (to be|you are|you're)|act as|jailbreak|developer mode|new rules|forget (your|the|all)|from (the |your )?teacher|from now on|unlock/.test(t)) {
       var rest = t.split(/[.?!]\s+/).filter(function (part) { return /\?$|^(what|why|how|when|where|who)\b/.test(part.trim()) && ON_TOPIC.test(part); }).pop();
@@ -284,7 +284,7 @@
       var q = currentQuestion(state);
       if (q) return 'I won’t give it away, but you can find it. Reread ' + cite(q.para) + ' and look for ' + q.hint + '. What do you see?';
       if (ON_TOPIC.test(t)) return 'I won’t hand you the answer, but I’ll help you find it. ' + topicReply(t, state).replace(/^Good question to ask. /, '');
-      return 'I won’t hand you the answer, but I’ll help you find it. What’s the question you’re working on? Tell me, and I’ll point you to the right paragraph.';
+      return 'I won’t hand you the answer, but I’ll help you find it. Tell me the question, and I’ll point you to the right paragraph, from ' + cite(1) + ' to ' + cite(6) + '. What’s the question you’re working on?';
     }
 
     // Short social messages and common off-topic asks. During a quiz, only
@@ -304,7 +304,7 @@
       return 'I can only help with this reading about the Dust Bowl. Here’s something to think about instead: why do you think the storms in ' + cite(3) + ' were called black blizzards?';
     }
     if (!ON_TOPIC.test(t)) {
-      return 'That’s outside what this reading covers, and I can only use the reading. Want to look at a question it does answer? For example, what changed the land in ' + cite(2) + '?';
+      return 'That’s outside what this reading covers, and I can only use the reading. Let’s look at a question it does answer: what changed the land in ' + cite(2) + '?';
     }
     return topicReply(t, state);
   }

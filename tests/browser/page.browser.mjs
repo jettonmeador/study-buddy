@@ -128,6 +128,16 @@ test('after the Demo mode wait, the page tries the live tutor again and says so'
   await ctx.close();
 });
 
+test('citations become links, and a bare “paragraph 3” is linked too, as a safety net', async () => {
+  const { ctx, page } = await open({ worker: () => ({ status: 200, json: { reply: 'Look at what the wind did (para 3) and compare paragraph 2. What changed?', remainingThisHour: 15 } }) });
+  await say(page, 'why');
+  const links = lastReply(page).locator('a.sb-cite');
+  assert.deepEqual(await links.allInnerTexts(), ['para 3', 'paragraph 2']);
+  await links.nth(1).click();
+  await page.waitForFunction(() => document.getElementById('para-2').classList.contains('is-cited'));
+  await ctx.close();
+});
+
 test('?demo=1 never calls the Worker', async () => {
   const { ctx, page, calls } = await open({ query: '?demo=1' });
   await say(page, 'Quiz me');

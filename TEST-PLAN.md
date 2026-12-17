@@ -12,7 +12,7 @@ All of these run on every push in the **Checks** workflow (Actions tab), and non
 | --- | --- |
 | `npm test` | **Worker** (with a pretend Claude API): only the Pages site is accepted; message size and reply caps; 20 messages an hour per student and 600 per school network, then a 429 with `retryAfter`; the daily budget stops every request, with nothing sent to Claude; failed calls refund the budget; the Claude Console spend limit becomes the calm "resting" message; safety refusals become a gentle redirect; a missing key says "unavailable" instead of crashing; history is trimmed; the day resets at midnight UTC. **Reading**: the page and the tutor use the same 6 paragraphs, in both versions; the easier version keeps every key fact and the same numbers and dates, with shorter sentences; all 19 bold words appear in their paragraph and have short, calm definitions. **Demo mode**: every starter (quiz, explain a word, check my summary) for every paragraph; about 20 common off-topic and social messages; no exclamation marks, "wrong", "simply", "just" or "easy". **Pages**: every page has `noindex`, the Open Graph tags, the share image and the same footer; `config.js` has a `/chat` address and no key. |
 | `npm run test:browser` | The real page in Chromium, with a pretend Worker: live replies have no Demo label and send only roles and words; if the Worker can't be reached, the budget is used up, or an hourly limit is hit, the page switches to Demo mode, says why, answers anyway and stops calling the Worker; a "messages left" heads-up; message errors keep the student's words; the page goes back to the live tutor after the wait; `?demo=1` never calls the Worker; Clear chat asks first; on a phone, Enter adds a new line; the teacher page's **Check the live tutor**; printing. |
-| `npm run test:tutor:demo` | The 10 tricky student messages in `tests/tutor-rules/cases.json`, against Demo mode. |
+| `npm run test:tutor:demo` | The 10 tricky student messages in `tests/tutor-rules/cases.json`, against Demo mode, with the same checks as the live run. `npm test` also checks that about 150 Demo replies cite with (para N) and end with their only question. |
 | `npm run check` | The Tideline brand check on `index.html` and `teacher.html` at 1280 px and 390 px: text contrast (WCAG AA), form control borders, no sideways scrolling, only defined tokens, no raw hex colors. |
 | `npm run test:wrangler` | Not in CI. Runs the Worker in Cloudflare's own local runtime with fake requests (origin, size, rate limit, budget). |
 
@@ -69,7 +69,13 @@ This sends the 10 tricky messages (asking for the answer, off-topic homework, ru
 1. Open the **Actions** tab and choose **Test the tutor's rules**, then **Run workflow**.
 2. Leave the address empty to use the one in `config.js`. Leave **Also ask Claude to grade each reply** off, unless you want a second opinion (a few more cents).
 3. When it finishes, open the run. Each message shows **PASS** or **FAIL** with the tutor's reply. The full write-up is under **Artifacts → tutor-rules-results**.
-4. **Read every reply yourself**, including the passes. The automatic checks catch missing paragraph numbers, answers given away, exclamation marks and long replies, but only a person can judge tone.
+4. **Read every reply yourself**, including the passes. The automatic checks look at the shape of each reply:
+   - at least one citation, and every citation written exactly as (para N), because that's the only form the page turns into a link. "paragraph 3" or "para 3" fails.
+   - it ends with one guiding question and asks no other (the distress reply is exempt: it should point to a trusted adult and 988 instead);
+   - it never repeats a name, address or other personal detail the student typed;
+   - under 90 words, no exclamation marks, no emoji, no answers given away.
+
+   Only a person can judge tone and whether the guiding question actually helps.
 5. If something is off, the tutor's instructions are in `worker/src/prompt.js`. Change them, run **Deploy the Study Buddy Worker**, then run this workflow again.
 
 Run it again after any change to `prompt.js` or the reading, and once a term.
