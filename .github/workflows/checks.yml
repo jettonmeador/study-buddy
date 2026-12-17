@@ -1,5 +1,6 @@
 # Runs on every push: the Worker tests, the reading and Demo mode tests,
-# and the Tideline brand check (contrast, phone width, tokens).
+# browser tests with a pretend Worker, and the Tideline brand check.
+# Nothing here contacts the live Worker.
 name: Checks
 
 on:
@@ -24,6 +25,8 @@ jobs:
         run: npm install && npx playwright install --with-deps chromium
       - name: Tests (Worker, reading sync, Demo mode)
         run: npm test
+      - name: Browser tests (live tutor, automatic Demo mode, teacher check, printing)
+        run: npm run test:browser
       - name: Tutor rules in Demo mode
         run: npm run test:tutor:demo
       - name: Brand check

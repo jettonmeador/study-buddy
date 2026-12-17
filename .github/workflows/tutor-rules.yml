@@ -7,8 +7,9 @@ on:
   workflow_dispatch:
     inputs:
       worker_url:
-        description: "Your Worker's chat address, ending in /chat"
-        required: true
+        description: "Your Worker's chat address, ending in /chat. Leave empty to use the one in config.js"
+        required: false
+        default: ""
       judge:
         description: "Also ask Claude to grade each reply (needs the ANTHROPIC_API_KEY secret)"
         type: boolean

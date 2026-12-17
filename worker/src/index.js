@@ -29,7 +29,7 @@ const DEFAULTS = {
   MAX_TOKENS: '300',
   MAX_MESSAGE_CHARS: '600',
   MESSAGES_PER_HOUR: '20',
-  NETWORK_MESSAGES_PER_HOUR: '300',
+  NETWORK_MESSAGES_PER_HOUR: '600',
   DAILY_BUDGET_USD: '1.00',
   DAILY_MESSAGE_CAP: '3000',
   // Claude Haiku 5.5 prices in US dollars per million tokens (prompts up to
@@ -83,10 +83,10 @@ function json(body, status, origin, extra = {}) {
   return new Response(JSON.stringify(body), { status, headers });
 }
 
-function fail(code, status, origin, vars = {}, extra = {}) {
+function fail(code, status, origin, vars = {}, extra = {}, more = {}) {
   let message = MESSAGES[code];
   for (const [k, v] of Object.entries(vars)) message = message.replace(`{${k}}`, v);
-  return json({ error: code, message }, status, origin, extra);
+  return json({ error: code, message, ...more }, status, origin, extra);
 }
 
 // Check the chat the page sent and turn it into the messages Claude gets.
@@ -208,9 +208,11 @@ async function handleChat(request, env, origin) {
 
   const gate = await ledgerCall(env, '/reserve', { keys, limits, estimateUsd, nowMs });
   if (!gate.ok) {
+    // retryAfter is also in the body: browsers can't read the Retry-After
+    // header across origins, and the page uses it to time its Demo mode.
     const retry = { 'Retry-After': String(gate.retryAfter) };
-    if (gate.reason === 'budget') return fail('budget', 503, origin, {}, retry);
-    return fail(gate.reason, 429, origin, { m: Math.max(1, Math.ceil(gate.retryAfter / 60)) }, retry);
+    if (gate.reason === 'budget') return fail('budget', 503, origin, {}, retry, { retryAfter: gate.retryAfter });
+    return fail(gate.reason, 429, origin, { m: Math.max(1, Math.ceil(gate.retryAfter / 60)) }, retry, { retryAfter: gate.retryAfter });
   }
 
   let response;

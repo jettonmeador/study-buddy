@@ -1,6 +1,8 @@
 /* Study Buddy: The Dust Bowl · page script
    - Live mode: sends the chat to the Cloudflare Worker in config.js.
-   - Demo mode: no Worker set, so replies come from demo-replies.js.
+   - Demo mode: replies come from demo-replies.js. Used when no Worker is
+     set, when the address has ?demo, and automatically (for a while) when
+     the Worker can't be reached or its budget or a limit is used up.
    The chat lives in sessionStorage only, so it clears when the tab closes.
    Nothing is sent anywhere except the Worker, and nothing personal is kept. */
 (function () {
@@ -9,7 +11,8 @@
   var config = window.STUDY_BUDDY_CONFIG || {};
   var params = new URLSearchParams(location.search);
   var workerUrl = params.has('demo') ? '' : String(config.workerUrl || '').trim();
-  var DEMO = !workerUrl;
+  var FORCED_DEMO = !workerUrl; // no Worker set, or ?demo in the address
+  var TOUCH = window.matchMedia('(pointer: coarse)').matches;
   var MAX_CHARS = 600;
   var STORE_KEY = 'studyBuddy.chat.v1';
   var reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
@@ -22,6 +25,10 @@
   var hint = document.getElementById('message-hint');
   var announcer = document.getElementById('announcer');
   var clearBtn = document.getElementById('clear');
+  if (TOUCH) {
+    // Phone keyboards have no Shift key, so Enter adds a line and Send sends.
+    hint.innerHTML = hint.innerHTML.replace(/Enter sends\. Shift and Enter add a new line\./, 'Tap Send when you’re ready.');
+  }
   var defaultHint = hint.innerHTML;
 
   var WELCOME = 'Hi, I’m Study Buddy. I can help you understand this reading about the Dust Bowl. Pick a button below, or ask me a question about any paragraph.';
@@ -45,6 +52,26 @@
   }
   var state = load();
   if (!state.visitorId) state.visitorId = newVisitorId();
+
+  // ---------- Live or Demo mode ----------
+  function inDemo() { return FORCED_DEMO || Boolean(state.fallbackUntil && Date.now() < state.fallbackUntil); }
+  var modeTag = document.getElementById('mode-tag');
+  var demoNote = document.getElementById('demo-note');
+  var demoNoteText = document.getElementById('demo-note-text');
+  function minutesLeft() { return Math.max(1, Math.ceil((state.fallbackUntil - Date.now()) / 60000)); }
+  function updateMode() {
+    var demo = inDemo();
+    modeTag.hidden = !demo;
+    demoNote.hidden = !demo;
+    if (!demo) return;
+    if (FORCED_DEMO) {
+      demoNoteText.textContent = 'Practice replies written ahead of time, not a live AI.';
+    } else {
+      var m = minutesLeft();
+      demoNoteText.textContent = 'The live tutor isn’t available right now, so these are practice replies written ahead of time. ' +
+        (m > 90 ? 'The live tutor will be back tomorrow.' : 'Study Buddy will try the live tutor again in about ' + m + (m === 1 ? ' minute.' : ' minutes.'));
+    }
+  }
 
   // ---------- Rendering ----------
   var CITE = /\((?:para(?:graph)?s?\.?)\s*([1-6])(?:\s*(?:,|and|&|to|-|–)\s*([1-6]))?\)/gi;
@@ -114,11 +141,11 @@
   function addMessage(kind, text, opts) {
     opts = opts || {};
     var li = document.createElement('li');
-    li.className = 'sb-msg sb-msg--' + kind;
+    li.className = 'sb-msg sb-msg--' + kind + (opts.info ? ' sb-msg--info' : '');
     var who = document.createElement('span');
     who.className = 'sb-msg__who';
     who.textContent = kind === 'student' ? 'You' : kind === 'note' ? (opts.title || 'Note') : 'Study Buddy';
-    if (kind === 'tutor' && DEMO && !opts.welcome) {
+    if (kind === 'tutor' && opts.demo && !opts.welcome) {
       var tag = document.createElement('span');
       tag.className = 'sb-demo-tag';
       tag.textContent = 'Demo reply';
@@ -144,11 +171,14 @@
     setTimeout(function () { announcer.textContent = text; }, 50);
   }
 
+  // Replies saved before this flag existed count as demo replies in Demo mode.
+  function isDemoReply(m) { return m.role === 'assistant' && (m.demo === true || (m.demo === undefined && FORCED_DEMO)); }
+
   function renderAll() {
     log.innerHTML = '';
     addMessage('tutor', WELCOME, { welcome: true });
     state.messages.forEach(function (m) {
-      addMessage(m.role === 'user' ? 'student' : 'tutor', m.content);
+      addMessage(m.role === 'user' ? 'student' : 'tutor', m.content, { demo: isDemoReply(m) });
     });
   }
 
@@ -180,17 +210,18 @@
   function askDemo() {
     return new Promise(function (resolve) {
       var text = window.StudyBuddyDemo.reply(state.messages, state.demo);
-      setTimeout(function () { resolve({ reply: text }); }, 700 + Math.min(900, text.length * 4));
+      setTimeout(function () { resolve({ reply: text, demo: true }); }, 700 + Math.min(900, text.length * 4));
     });
   }
 
   function askWorker() {
     var controller = new AbortController();
-    var timer = setTimeout(function () { controller.abort(); }, 30000);
+    var timer = setTimeout(function () { controller.abort(); }, 20000);
+    var history = state.messages.slice(-12).map(function (m) { return { role: m.role, content: m.content }; });
     return fetch(workerUrl, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ visitorId: state.visitorId, messages: state.messages.slice(-12) }),
+      body: JSON.stringify({ visitorId: state.visitorId, messages: history }),
       signal: controller.signal
     }).then(function (res) {
       return res.json().catch(function () { return {}; }).then(function (data) {
@@ -198,6 +229,8 @@
         if (res.ok && data.reply) return data;
         var err = new Error(data.message || 'Study Buddy couldn’t answer just now. Wait a moment and try again. Your chat is still here.');
         err.code = data.error || 'http_' + res.status;
+        err.status = res.status;
+        err.retryAfter = Number(data.retryAfter) || 0;
         throw err;
       });
     }, function () {
@@ -206,6 +239,50 @@
       err.code = 'network';
       throw err;
     });
+  }
+
+  // ---------- Automatic Demo mode ----------
+  // How long to use Demo mode after the live tutor fails, in seconds.
+  // Problems with the message itself (too long, malformed) don't count.
+  function fallbackSeconds(err) {
+    if (err.code === 'budget') {
+      if (err.retryAfter) return err.retryAfter;
+      var now = new Date();
+      return Math.ceil((Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate() + 1) - now.getTime()) / 1000);
+    }
+    if (err.code === 'rate_limit' || err.code === 'network_limit') return err.retryAfter || 15 * 60;
+    if (err.code === 'network' || err.code === 'upstream' || err.code === 'origin' || err.status >= 500 || err.status === 403) return 3 * 60;
+    return 0;
+  }
+  var FALLBACK_NOTES = {
+    budget: 'The live tutor is resting for today, so Study Buddy has switched to Demo mode: practice replies written ahead of time. You can keep studying.',
+    rate_limit: 'You’ve used your live messages for this hour, so Study Buddy has switched to Demo mode (practice replies written ahead of time) for about {m} minutes. It’s a good moment to reread the passage too.',
+    network_limit: 'Your school is sending a lot of messages right now, so Study Buddy has switched to Demo mode (practice replies written ahead of time) for about {m} minutes.',
+    other: 'Study Buddy couldn’t reach the live tutor, so it has switched to Demo mode: practice replies written ahead of time. It will try the live tutor again in a few minutes.'
+  };
+  function startFallback(err, seconds) {
+    state.fallbackUntil = Date.now() + seconds * 1000;
+    state.fallbackShown = true;
+    save();
+    updateMode();
+    var note = (FALLBACK_NOTES[err.code] || FALLBACK_NOTES.other).replace('{m}', String(minutesLeft()));
+    addMessage('note', note, { title: 'Switched to Demo mode', info: true });
+    announce(note);
+  }
+  function endFallback() {
+    if (!state.fallbackShown) return;
+    state.fallbackUntil = 0;
+    state.fallbackShown = false;
+    save();
+    updateMode();
+    addMessage('note', 'The live tutor is back, so replies come from the AI again.', { title: 'Live tutor', info: true });
+  }
+  function noteRemaining(n) {
+    if (typeof n === 'number' && n >= 0 && n <= 3) {
+      setHint(n === 0
+        ? 'That was your last live message this hour. After this, Study Buddy uses practice replies for a while.'
+        : 'You have ' + n + ' live ' + (n === 1 ? 'message' : 'messages') + ' left this hour.');
+    }
   }
 
   function send(text) {
@@ -230,12 +307,27 @@
     setBusy(true);
     showThinking(true);
 
-    (DEMO ? askDemo() : askWorker()).then(function (data) {
+    var ask = inDemo() ? askDemo() : askWorker().then(function (data) {
+      endFallback();
+      return data;
+    }, function (err) {
+      var seconds = fallbackSeconds(err);
+      if (!seconds) throw err;
       showThinking(false);
-      state.messages.push({ role: 'assistant', content: data.reply });
+      startFallback(err, seconds);
+      showThinking(true);
+      return askDemo();
+    });
+
+    ask.then(function (data) {
+      showThinking(false);
+      var msg = { role: 'assistant', content: data.reply };
+      if (data.demo) msg.demo = true;
+      state.messages.push(msg);
       save();
-      addMessage('tutor', data.reply);
+      addMessage('tutor', data.reply, { demo: Boolean(data.demo) });
       announce('Study Buddy says: ' + data.reply);
+      if (!data.demo) noteRemaining(data.remainingThisHour);
     }, function (err) {
       showThinking(false);
       // Take the unanswered message back out so the chat stays valid, and
@@ -247,7 +339,7 @@
       input.value = text;
       updateCount();
       var limit = /rate_limit|network_limit|budget/.test(err.code);
-      addMessage('note', (limit ? '' : 'Error: ') + err.message, { title: limit ? 'Note' : 'Message not sent' });
+      addMessage('note', (limit ? '' : 'Error: ') + err.message, { title: limit ? 'Note' : 'Message not sent', info: limit });
       announce((limit ? '' : 'Error: ') + err.message);
     }).then(function () {
       setBusy(false);
@@ -268,7 +360,7 @@
     send(input.value);
   });
   input.addEventListener('keydown', function (e) {
-    if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) {
+    if (e.key === 'Enter' && !e.shiftKey && !e.isComposing && !TOUCH) {
       e.preventDefault();
       send(input.value);
     }
@@ -287,13 +379,14 @@
     btn.addEventListener('click', function () {
       var kind = btn.getAttribute('data-starter');
       if (kind === 'quiz') send('Quiz me on the reading.');
-      else if (kind === 'word') prefill('Explain a word: ', 'Type the word you want explained, then press Send.');
+      else if (kind === 'word') prefill('Explain a word: ', 'Type the word you want explained, then press Send. You can also tap any bold word in the reading.');
       else if (kind === 'summary') prefill('Check my summary: ', 'Write your summary in 3 to 5 sentences, then press Send.');
     });
   });
 
   clearBtn.addEventListener('click', function () {
     if (busy) return;
+    if (state.messages.length && !window.confirm('Clear the chat? Your messages will be gone, and this can’t be undone.')) return;
     state.messages = [];
     state.demo = {};
     state.words = [];
@@ -411,7 +504,7 @@
     head.appendChild(el('p', 'sb-sheet__label', 'Study notes · Grade 8 social studies'));
     head.appendChild(el('h1', 'sb-sheet__title', 'The Dust Bowl: when the sky turned black'));
     head.appendChild(el('p', 'sb-sheet__meta', 'Saved ' + new Date().toLocaleDateString(undefined, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }) +
-      (DEMO ? ' · Demo mode: practice replies, not a live AI' : '') + (state.easy ? ' · Easier reading was on' : '')));
+      (state.messages.some(isDemoReply) ? ' · Replies marked “demo” are practice replies, not a live AI' : '') + (state.easy ? ' · Easier reading was on' : '')));
     sheet.appendChild(head);
 
     var cited = {};
@@ -456,7 +549,7 @@
     if (!msgs.length) right.appendChild(el('p', 'sb-sheet__p', 'No messages yet.'));
     msgs.forEach(function (m) {
       var p = el('p', 'sb-sheet__msg');
-      p.appendChild(el('strong', null, m.role === 'user' ? 'You: ' : 'Study Buddy: '));
+      p.appendChild(el('strong', null, m.role === 'user' ? 'You: ' : isDemoReply(m) ? 'Study Buddy (demo): ' : 'Study Buddy: '));
       p.appendChild(document.createTextNode(m.content.length > 320 ? m.content.slice(0, 300).replace(/\s+\S*$/, '') + ' …' : m.content));
       right.appendChild(p);
     });
@@ -473,10 +566,10 @@
   window.addEventListener('beforeprint', buildSheet);
 
   // ---------- Start ----------
-  if (DEMO) {
-    document.getElementById('mode-tag').hidden = false;
-    document.getElementById('demo-note').hidden = false;
-  }
+  if (state.fallbackUntil && !inDemo()) { state.fallbackUntil = 0; save(); }
+  updateMode();
+  // Keep the "try again in about N minutes" note current.
+  setInterval(function () { if (!FORCED_DEMO && state.fallbackUntil) updateMode(); }, 60000);
   if (!Array.isArray(state.words)) state.words = [];
   if (state.easy) setEasy(true, false);
   renderAll();

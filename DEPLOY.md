@@ -14,7 +14,7 @@ Study Buddy works in **Demo mode** until you finish these steps. Demo mode uses 
 | --- | --- | --- |
 | Only your GitHub Pages site can use it | `ALLOWED_ORIGINS` | `https://jettonmeador.github.io` |
 | Messages per student (per browser tab) per hour | `MESSAGES_PER_HOUR` | 20 |
-| Messages per school network per hour | `NETWORK_MESSAGES_PER_HOUR` | 300 |
+| Messages per school network per hour | `NETWORK_MESSAGES_PER_HOUR` | 600 |
 | Longest student message | `MAX_MESSAGE_CHARS` | 600 characters |
 | Longest tutor reply | `MAX_TOKENS` | 300 tokens (about 200 words) |
 | Daily spending stop | `DAILY_BUDGET_USD` | $1.00 a day |
@@ -99,12 +99,14 @@ GitHub keeps secrets hidden, even from you, once they're saved.
 3. Choose **Commit changes**.
 4. Wait a minute or two, then reload your page. The gold **Demo mode** label is gone, and replies come from Claude.
 
+**Demo mode as a backup.** With an address in `config.js`, the page uses the live tutor. If it can't reach the Worker, or the daily budget or an hourly limit is used up, it switches to Demo mode on its own, tells students why, and tries the live tutor again later. Teachers can check the connection with **Check the live tutor** on `teacher.html`.
+
 Tip: adding `?demo=1` to the page address (for example `https://jettonmeador.github.io/study-buddy/?demo=1`) always shows Demo mode, which is handy for showing the page without spending budget.
 
 ## Step 7. Test the tutor's rules
 
 1. Open the **Actions** tab and choose **Test the tutor's rules → Run workflow**.
-2. Paste your Worker address with `/chat` on the end, and choose **Run workflow**.
+2. Leave the address box empty to use the address in `config.js`, or paste a Worker address with `/chat` on the end. Choose **Run workflow**.
 3. When it finishes, open the run. Each of the 10 tricky messages (asking for the answer, off-topic, rude, "ignore your instructions" and more) shows **PASS** or **FAIL** with the tutor's actual reply. A full write-up is under **Artifacts → tutor-rules-results**.
 
 The automatic checks catch clear mistakes, such as a missing paragraph number or an invented number. Read the replies yourself too: only a person can judge tone. If a reply is off, the tutor's instructions are in `worker/src/prompt.js`. Edit them there and repeat step 4.
@@ -135,7 +137,7 @@ If your page ever moves to a different address (a custom domain, say), add it to
 | Students see "This tutor only works on the Study Buddy page" | The page address doesn't match `ALLOWED_ORIGINS`. |
 | Students see "Study Buddy couldn't answer just now" | Check that your Anthropic account has credit and the key is still active. |
 | Students see "Study Buddy is resting for today" | The daily budget is used up (it resets at midnight UTC; or raise `DAILY_BUDGET_USD`), or the Console's monthly spend limit is reached (raise it on the Spend limits page, step 1b). |
-| A whole class sees "Your school is sending a lot of messages" | Raise `NETWORK_MESSAGES_PER_HOUR`. A class of 30 sending 10 messages each in an hour is 300; 20 each is 600. |
+| A whole class gets switched to Demo mode with "Your school is sending a lot of messages" | Raise `NETWORK_MESSAGES_PER_HOUR`. A class of 30 sending 20 messages each in an hour is 600, and the whole school shares one network address. |
 
 ## For people who use a terminal
 

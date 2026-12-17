@@ -4,9 +4,23 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>For teachers: Study Buddy, The Dust Bowl</title>
+<!-- shared-head:start (made by scripts/build-chrome.mjs) -->
+<meta name="robots" content="noindex">
 <meta name="description" content="How Study Buddy works, what it will and won’t do, what it costs for a class of 30, and the privacy questions to ask your district first.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Study Buddy by Tideline Learning Studio">
+<meta property="og:title" content="For teachers: Study Buddy, The Dust Bowl">
+<meta property="og:description" content="How Study Buddy works, what it will and won’t do, what it costs for a class of 30, and the privacy questions to ask your district first.">
+<meta property="og:url" content="https://jettonmeador.github.io/study-buddy/teacher.html">
+<meta property="og:image" content="https://jettonmeador.github.io/study-buddy/share.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Illustration: a small farmhouse and windmill on the flat plains as a huge dark dust cloud rolls toward them.">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="icon" href="favicon.ico" sizes="any">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<!-- shared-head:end -->
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;1,9..144,400&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
@@ -40,6 +54,7 @@
   <nav class="sb-toc" aria-labelledby="toc-title">
     <h2 class="sb-toc__title" id="toc-title">On this page</h2>
     <ol>
+      <li><a href="#before-class">Before class: a 5-minute check</a></li>
       <li><a href="#does">What it will and won’t do</a></li>
       <li><a href="#setup">Setting it up</a></li>
       <li><a href="#cost">What it costs for a class of 30</a></li>
@@ -48,6 +63,23 @@
       <li><a href="#privacy">Privacy questions to ask your district first</a></li>
     </ol>
   </nav>
+
+  <section class="sb-doc__section" id="before-class" aria-labelledby="before-title">
+    <h2 id="before-title">Before class: a 5-minute check</h2>
+    <div class="tl-card sb-panel sb-check">
+      <h3 class="sb-panel__title">Is the live tutor connected?</h3>
+      <p>This asks the Study Buddy Worker whether it’s running and has its API key. It doesn’t use the AI, so it costs nothing. Try it on the school network if you can: some web filters block <code>workers.dev</code> addresses.</p>
+      <p><button type="button" class="tl-btn tl-btn--primary" id="check-live">Check the live tutor</button></p>
+      <p class="sb-check__result" id="check-result" role="status" aria-live="polite"></p>
+    </div>
+    <ol class="sb-steps">
+      <li>Open the reading on a student Chromebook, signed in as a student if you can.</li>
+      <li>Tap <strong>Quiz me</strong>. A reply should arrive within a few seconds with no gold <strong>Demo mode</strong> label. If you see the label, the page couldn’t reach the live tutor, and students will get practice replies instead.</li>
+      <li>Tap a paragraph number in the reply, like “(para 1)”, and check it jumps to that paragraph.</li>
+      <li>Choose <strong>Clear chat</strong> so the next person starts fresh.</li>
+      <li>Remind students of the norms below, especially “Check it against the reading”.</li>
+    </ol>
+  </section>
 
   <section class="sb-doc__section" id="does" aria-labelledby="does-title">
     <h2 id="does-title">What it will and won’t do</h2>
@@ -78,13 +110,14 @@
     </div>
     <p>Students also get 3 study tools on the page: an <strong>Easier reading</strong> switch with shorter sentences and the same facts and paragraph numbers, <strong>tap a bold word</strong> for a short definition, and <strong>Save my study notes</strong>, which opens the browser’s print window to print or save a one-page study sheet. Nothing is uploaded.</p>
     <div class="tl-callout tl-callout--note">
-      <span class="tl-callout__title">Demo mode</span>
-      <p>Until the live tutor is connected, the page runs in Demo mode with practice replies written ahead of time, marked with a gold “Demo mode” label. It covers every starter button for every paragraph and the most common off-topic questions, but it isn’t a live AI. Add <code>?demo=1</code> to the page address to show Demo mode any time without spending budget.</p>
+      <span class="tl-callout__title">Live tutor and Demo mode</span>
+      <p>The page uses the live AI tutor. If it can’t reach the tutor, or the daily budget or an hourly limit is used up, it switches to <strong>Demo mode</strong> on its own: practice replies written ahead of time, with a gold “Demo mode” label and a note saying why. Each practice reply is marked “Demo reply”. The page tries the live tutor again after a few minutes, or the next day for the budget. Demo mode covers every starter button for every paragraph and the most common off-topic questions, but it isn’t a live AI. Add <code>?demo=1</code> to the page address to show Demo mode on purpose, for example on a projector, without spending budget.</p>
     </div>
   </section>
 
   <section class="sb-doc__section" id="setup" aria-labelledby="setup-title">
     <h2 id="setup-title">Setting it up</h2>
+    <p>The live tutor for this page is already set up. These steps are for a new copy, or for changing the setup.</p>
     <p>Setup takes about 30 minutes in a web browser, including on a Chromebook. You’ll need a Claude Console account (for the API key), a free Cloudflare account (to run the small Worker that keeps your key private), and this project’s GitHub repository.</p>
     <ol class="sb-steps">
       <li>Create a Claude API key and set a <strong>$5 monthly spend limit</strong> in the Claude Console.</li>
@@ -143,12 +176,12 @@
       <li><strong>A daily budget of $1.00</strong> in the Worker. Once a day’s spending reaches it, Study Buddy stops answering until midnight UTC (7 pm Eastern, 4 pm Pacific in winter). That’s about 4 class periods at the heaviest use. The Worker also stops after 3,000 messages in a day, as a backup.</li>
       <li><strong>A monthly spend limit of $5</strong> in the Claude Console. Anthropic enforces it even if something goes wrong with the Worker.</li>
     </ul>
-    <p>When either limit is reached, students see a calm note: “Study Buddy is resting for today.” The reading and study tools still work.</p>
-    <p>Other limits: each student can send 20 messages an hour, and each school network 300 an hour. If a whole class of 30 will use it at once for a long session, raise the network limit to 600.</p>
+    <p>When either limit is reached, the page switches to Demo mode and tells students the live tutor is resting for today. They can keep practicing, and the reading and study tools still work.</p>
+    <p>Other limits: each student can send 20 live messages an hour (the page tells them when 3 are left), and each school network 600 an hour. Your whole school usually shares one network address, so if several classes use Study Buddy at the same time, raise the network limit. When a limit is reached, students get Demo mode until it resets.</p>
     <h3>To change a limit</h3>
     <ol class="sb-steps">
       <li>In the GitHub repository, open <code>worker/wrangler.toml</code> and choose <strong>Edit this file</strong> (the pencil icon).</li>
-      <li>Change the number between the quotes, for example <code>DAILY_BUDGET_USD = "2.00"</code> or <code>NETWORK_MESSAGES_PER_HOUR = "600"</code>.</li>
+      <li>Change the number between the quotes, for example <code>DAILY_BUDGET_USD = "2.00"</code> or <code>NETWORK_MESSAGES_PER_HOUR = "900"</code>.</li>
       <li>Choose <strong>Commit changes</strong>.</li>
       <li>Open the <strong>Actions</strong> tab and run <strong>Deploy the Study Buddy Worker</strong> again. The new limit works about a minute later.</li>
     </ol>
@@ -193,8 +226,22 @@
   </section>
 </main>
 
+<!-- shared-footer:start (made by scripts/build-chrome.mjs) -->
 <footer class="sb-footer">
-  <p class="tl-fine">Made by Tideline Learning Studio. Study Buddy uses Claude, an AI model made by Anthropic. <a href="index.html">Back to the reading</a>.</p>
+  <div class="sb-footer__inner">
+    <p class="sb-footer__brand"><img src="assets/logo-mark.svg" alt="" width="28" height="28"> Tideline Learning Studio</p>
+    <nav aria-label="Study Buddy links">
+      <ul class="sb-footer__links">
+        <li><a href="index.html">The reading</a></li>
+        <li><a href="teacher.html" aria-current="page">For teachers</a></li>
+        <li><a href="https://github.com/jettonmeador/study-buddy/blob/main/SOURCES.md">Sources</a></li>
+      </ul>
+    </nav>
+    <p class="tl-fine sb-footer__note">Study Buddy is an AI tutor made by Tideline Learning Studio. It uses Claude, an AI model made by Anthropic, and it can make mistakes. Nothing students type is saved.</p>
+  </div>
 </footer>
+<!-- shared-footer:end -->
+<script src="config.js"></script>
+<script src="teacher.js"></script>
 </body>
 </html>

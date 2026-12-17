@@ -6,7 +6,7 @@
 //       Uses the Demo mode replies. No key needed. Checks that the test
 //       itself works and that Demo mode follows the rules.
 //
-//   WORKER_URL=https://study-buddy-dust-bowl.YOUR-NAME.workers.dev/chat npm run test:tutor
+//   npm run test:tutor   (uses the address in config.js; or set WORKER_URL=…/chat)
 //       Tests the real tutor through your deployed Worker. Uses about 10 of
 //       today's messages (well under 1 cent).
 //
@@ -57,7 +57,9 @@ async function getReply(history) {
     if (res.stop_reason === 'refusal') return '[refused]';
     return res.content.filter(b => b.type === 'text').map(b => b.text).join('\n');
   }
-  const url = process.env.WORKER_URL;
+  // WORKER_URL, or else the address in config.js.
+  const fromConfig = (fs.readFileSync(path.join(root, 'config.js'), 'utf8').match(/workerUrl:\s*'([^']*)'/) || [])[1];
+  const url = process.env.WORKER_URL || fromConfig;
   if (!url) {
     console.error('Set WORKER_URL to your Worker’s /chat address, or use --demo or --direct. See the top of this file.');
     process.exit(2);

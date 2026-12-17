@@ -10,7 +10,9 @@
     "test:worker": "node --test tests/worker/worker.test.mjs",
     "test:wrangler": "node tests/worker/wrangler-smoke.mjs",
     "test:tutor": "node tests/tutor-rules/run.mjs",
-    "test:tutor:demo": "node tests/tutor-rules/run.mjs --demo"
+    "test:tutor:demo": "node tests/tutor-rules/run.mjs --demo",
+    "test:browser": "node --test tests/browser/page.browser.mjs",
+    "test:all": "npm test && npm run test:browser && npm run test:tutor:demo && npm run check"
   },
   "devDependencies": {
     "playwright": "^1.49.0"

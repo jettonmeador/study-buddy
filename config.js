@@ -1,10 +1,12 @@
 // Study Buddy settings.
 //
 // workerUrl: the address of your Cloudflare Worker, ending in /chat.
-// Leave it empty ('') to run in Demo mode with practice replies.
-// DEPLOY.md, step 7, shows where to paste it.
+// Leave it empty ('') to always use Demo mode (practice replies).
+// DEPLOY.md, step 6, shows where it comes from.
 //
-// Example: workerUrl: 'https://study-buddy-dust-bowl.your-name.workers.dev/chat'
+// If the Worker can't be reached, or its daily budget or a limit is used up,
+// the page switches to Demo mode on its own and tries the live tutor again
+// later. Add ?demo=1 to the page address to show Demo mode on purpose.
 window.STUDY_BUDDY_CONFIG = {
-  workerUrl: ''
+  workerUrl: 'https://study-buddy-dust-bowl.meadorjetton.workers.dev/chat'
 };

@@ -106,6 +106,7 @@ test('each visitor gets 20 messages an hour, then a 429 with Retry-After', async
   const data = await blocked.json();
   assert.equal(data.error, 'rate_limit');
   assert.match(data.message, /about \d+ minutes/);
+  assert.ok(data.retryAfter > 3000, 'retryAfter in the body, for the page');
 
   // A different student on the same school network is not affected.
   const other = await worker.fetch(chatRequest({ visitorId: newVisitorId() }), e);
@@ -136,7 +137,9 @@ test('all requests stop once the daily budget is reached', async () => {
   assert.ok(ok > 0 && ok < 250, `got ${ok} replies before stopping`);
   assert.equal(res.status, 503);
   assert.ok(Number(res.headers.get('Retry-After')) > 0);
-  assert.equal((await res.json()).error, 'budget');
+  const budgetBody = await res.json();
+  assert.equal(budgetBody.error, 'budget');
+  assert.ok(budgetBody.retryAfter > 0, 'retryAfter in the body, for the page');
   const callsBefore = claude.calls.length;
   // Everyone is stopped now, including new visitors.
   assert.equal((await worker.fetch(chatRequest({ visitorId: newVisitorId(), ip: '192.0.2.44' }), e)).status, 503);

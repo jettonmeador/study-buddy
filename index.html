@@ -4,9 +4,23 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Study Buddy: The Dust Bowl</title>
+<!-- shared-head:start (made by scripts/build-chrome.mjs) -->
+<meta name="robots" content="noindex">
 <meta name="description" content="Read a short passage about the Dust Bowl and talk it through with Study Buddy, an AI reading tutor for grade 8 social studies.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Study Buddy by Tideline Learning Studio">
+<meta property="og:title" content="Study Buddy: The Dust Bowl">
+<meta property="og:description" content="Read a short passage about the Dust Bowl and talk it through with Study Buddy, an AI reading tutor for grade 8 social studies.">
+<meta property="og:url" content="https://jettonmeador.github.io/study-buddy/">
+<meta property="og:image" content="https://jettonmeador.github.io/study-buddy/share.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Illustration: a small farmhouse and windmill on the flat plains as a huge dark dust cloud rolls toward them.">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="icon" href="favicon.ico" sizes="any">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<!-- shared-head:end -->
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;1,9..144,400&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
@@ -14,7 +28,7 @@
 <link rel="stylesheet" href="components.css">
 <link rel="stylesheet" href="app.css">
 </head>
-<body class="tl-base">
+<body class="tl-base sb-app">
 <a class="sb-skip" href="#reading">Skip to the reading</a>
 <a class="sb-skip" href="#chat">Skip to the chat</a>
 
@@ -73,7 +87,7 @@
       <h1 class="tl-h2 sb-reading__title" id="reading-title">The Dust Bowl: when the sky turned black</h1>
       <hr class="tl-accent-rule">
       <p class="tl-lead sb-reading__lead">Read all 6 paragraphs first. Then ask Study Buddy to quiz you, explain a word, or check your summary.</p>
-      <p class="sb-jump"><a href="#chat">Go to Study Buddy</a></p>
+      <p class="sb-jump"><a class="tl-btn tl-btn--secondary sb-jump__btn" href="#chat">Go to Study Buddy, the tutor</a></p>
 
       <div class="sb-tools">
         <button type="button" class="sb-switch" id="easy-toggle" role="switch" aria-checked="false" aria-describedby="easy-hint">
@@ -103,7 +117,7 @@
       <span class="tl-tag tl-tag--gold" id="mode-tag" hidden>Demo mode</span>
     </div>
 
-    <p class="sb-demo-note" id="demo-note" hidden><span class="tl-tag tl-tag--gold sb-demo-note__tag">Demo mode</span> Practice replies written ahead of time, not a live AI.</p>
+    <p class="sb-demo-note" id="demo-note" hidden><span class="tl-tag tl-tag--gold sb-demo-note__tag">Demo mode</span> <span id="demo-note-text">Practice replies written ahead of time, not a live AI.</span></p>
 
     <details class="sb-about">
       <summary><span class="sb-about__lead">An AI tutor for this reading only. It can make mistakes, and nothing is saved.</span> <span class="sb-about__more">More about Study Buddy</span></summary>
@@ -154,9 +168,21 @@
 
 <section class="sb-sheet" id="study-sheet" aria-hidden="true"></section>
 
+<!-- shared-footer:start (made by scripts/build-chrome.mjs) -->
 <footer class="sb-footer">
-  <p class="tl-fine">Made by Tideline Learning Studio. Study Buddy uses Claude, an AI model made by Anthropic. <a href="teacher.html">For teachers: how Study Buddy works, costs and privacy</a>.</p>
+  <div class="sb-footer__inner">
+    <p class="sb-footer__brand"><img src="assets/logo-mark.svg" alt="" width="28" height="28"> Tideline Learning Studio</p>
+    <nav aria-label="Study Buddy links">
+      <ul class="sb-footer__links">
+        <li><a href="index.html" aria-current="page">The reading</a></li>
+        <li><a href="teacher.html">For teachers</a></li>
+        <li><a href="https://github.com/jettonmeador/study-buddy/blob/main/SOURCES.md">Sources</a></li>
+      </ul>
+    </nav>
+    <p class="tl-fine sb-footer__note">Study Buddy is an AI tutor made by Tideline Learning Studio. It uses Claude, an AI model made by Anthropic, and it can make mistakes. Nothing students type is saved.</p>
+  </div>
 </footer>
+<!-- shared-footer:end -->
 
 <script src="config.js"></script>
 <script src="vocab.js"></script>
