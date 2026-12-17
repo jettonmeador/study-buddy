@@ -161,6 +161,18 @@ test('if Claude fails, the student gets a calm message and the budget is refunde
   assert.equal((await e.keeper.ledger.status(Date.now())).spentUsd, 0);
 });
 
+for (const mode of ['spend_limit', 'tier_cap']) test(`when the Console monthly spend limit is reached (${mode}), students see the calm resting message`, async () => {
+  claude.mode = mode;
+  const e = env();
+  const res = await worker.fetch(chatRequest(), e);
+  claude.mode = 'ok';
+  assert.equal(res.status, 503);
+  const body = await res.json();
+  assert.equal(body.error, 'budget');
+  assert.match(body.message, /resting for today/);
+  assert.equal((await e.keeper.ledger.status(Date.now())).spentUsd, 0);
+});
+
 test('a safety refusal becomes a gentle redirect', async () => {
   claude.mode = 'refusal';
   const res = await worker.fetch(chatRequest(), env());

@@ -7,35 +7,50 @@
 (function (root) {
   'use strict';
 
+  var VOCAB = (typeof module !== 'undefined' && module.exports && typeof require === 'function')
+    ? require('./vocab.js')
+    : root.StudyBuddyVocab;
+
+  // Two questions per paragraph. "Quiz me" asks the first question of each
+  // paragraph; "Quiz me on paragraph 3" asks both questions for that paragraph.
   var QUIZ = [
     { q: 'What covered the southern Plains before farmers plowed it, and how did it help the soil?', para: 1, keys: /grass|root/, why: 'Thick prairie grass covered the land, and its deep roots held the soil in place', hint: 'what grew on the land and what its roots did' },
+    { q: 'What did laws like the Homestead Act offer families who moved to the Plains?', para: 1, keys: /land|farm|free/, why: 'They offered families land if they would live on it and farm it', hint: 'what families were given and what they had to do' },
     { q: 'Why did farmers plow up so much grassland during and after World War I?', para: 2, keys: /wheat|price|money|war|europe|food|sell|profit/, why: 'Wheat prices were high, so farmers plowed more land to grow more wheat, and kept plowing when prices fell', hint: 'what happened to the price of wheat' },
+    { q: 'What new machine let one farmer plow far more land than before?', para: 2, keys: /tractor/, why: 'New gasoline tractors let one farmer plow far more land than a horse team could', hint: 'the new kind of farm machine' },
     { q: 'What were black blizzards?', para: 3, keys: /dust|storm|wind|soil|dirt/, why: 'They were huge, dark dust storms that carried away the dry topsoil', hint: 'what the wind lifted into the air' },
+    { q: 'How did families try to keep the dust out of their homes, and did it work?', para: 3, keys: /rag|wet|door|window|stuff|cloth/, why: 'They stuffed wet rags around doors and windows, but dust still covered their food and beds', hint: 'what families put around doors and windows' },
     { q: 'What happened on Black Sunday, April 14, 1935?', para: 4, keys: /storm|dust|dark|wall|night|black/, why: 'A giant wall of dust swept across the Plains and made the afternoon as dark as night', hint: 'what the sky looked like that afternoon' },
+    { q: 'How far east did the dust from the May 1934 storm travel?', para: 4, keys: /chicago|washington|new york|\bd\.?c\b|east coast|ocean/, why: 'It carried dust as far east as Chicago, Washington, D.C., and New York City', hint: 'the cities named in the last sentence' },
     { q: 'Where did many families who left the Plains go, and what were they hoping to find?', para: 5, keys: /california|west/, why: 'Many went west to California, hoping to find work picking fruit and cotton', hint: 'which direction and which state they headed for' },
-    { q: 'Name one way the government helped farmers protect the soil.', para: 6, keys: /contour|curve|rotat|tree|shelterbelt|conservation|taught|paid|pay|teach/, why: 'The Soil Conservation Service taught and paid farmers to use contour plowing and rotate crops, and a program planted shelterbelts of trees', hint: 'what the Soil Conservation Service taught farmers to do' }
+    { q: 'About how many people moved out of the Plains states during the 1930s?', para: 5, keys: /2\.5|two and a half|million/, why: 'Up to 2.5 million people moved out, but most Plains families stayed', hint: 'the number given in the second sentence' },
+    { q: 'Name one way the government helped farmers protect the soil.', para: 6, keys: /contour|curve|rotat|tree|shelterbelt|conservation|taught|paid|pay|teach/, why: 'The Soil Conservation Service taught farmers contour plowing and rotating crops, the government paid many farmers to use them, and a program planted shelterbelts of trees', hint: 'what the Soil Conservation Service taught farmers to do' },
+    { q: 'What finally helped the land begin to heal in 1939?', para: 6, keys: /rain/, why: 'Steady rain finally returned in the fall of 1939', hint: 'what changed in the weather in the fall of 1939' }
+  ];
+  var GENERAL_QUIZ = [0, 2, 4, 6, 8, 10];
+  function paraQuiz(n) { return [2 * (n - 1), 2 * (n - 1) + 1]; }
+
+  // Extra words that aren't bold in the reading but that students ask about.
+  var EXTRA_WORDS = [
+    { re: /\bacre/, term: 'acres', para: 2, def: 'An acre is a unit for measuring land. One acre is a bit smaller than a football field.' },
+    { re: /\bregion/, term: 'region', para: 1, def: 'A region is a large area of land that has something in common, like its weather or landscape.' },
+    { re: /disaster/, term: 'disaster', para: 6, def: 'A disaster is a sudden event that causes great damage or suffering.' },
+    { re: /\bmigrat/, term: 'migration', para: 5, def: 'Migration means moving from one place to another, often to find work or a better life.' },
+    { re: /\bheal/, term: 'heal', para: 6, def: 'Heal means to become healthy again. The reading uses it to say the land recovered.' }
   ];
 
-  var WORDS = [
-    { re: /homestead/, word: 'Homestead Act', para: 1, text: 'The Homestead Act was a law that gave families land if they would live on it and farm it.' },
-    { re: /prairie/, word: 'prairie', para: 1, text: 'A prairie is a wide, flat area of land covered mostly in grass.' },
-    { re: /moisture/, word: 'moisture', para: 1, text: 'Moisture means a small amount of water, like the dampness in soil.' },
-    { re: /plow.?up|plow/, word: 'Great Plow-Up', para: 2, text: 'The Great Plow-Up is what historians call the time when farmers plowed up millions of acres of grassland to plant wheat.' },
-    { re: /drought/, word: 'drought', para: 3, text: 'A drought is a long time with much less rain than usual.' },
-    { re: /topsoil/, word: 'topsoil', para: 3, text: 'Topsoil is the top layer of soil, where plants grow best.' },
-    { re: /blizzard/, word: 'black blizzard', para: 3, text: 'A black blizzard was a huge, dark dust storm. People named it after a snowstorm because the dust blew so thick.' },
-    { re: /pneumonia/, word: 'dust pneumonia', para: 3, text: 'Dust pneumonia was a lung illness people got from breathing in so much dust.' },
-    { re: /okie/, word: 'Okies', para: 5, text: '“Okies” was a name people in California gave to migrants from the Plains, even ones who weren’t from Oklahoma. It was often used in an unkind way.' },
-    { re: /migrant|migrat/, word: 'migrant', para: 5, text: 'A migrant is a person who moves from one place to another, often to find work.' },
-    { re: /federal/, word: 'federal', para: 6, text: 'Federal means belonging to the national government in Washington, D.C., not a state or town.' },
-    { re: /conserv/, word: 'conservation', para: 6, text: 'Conservation means protecting something so it isn’t wasted or destroyed. The Soil Conservation Service worked to protect soil.' },
-    { re: /contour/, word: 'contour plowing', para: 6, text: 'Contour plowing means plowing along the curves of the land instead of in straight lines, so soil doesn’t wash or blow away as easily.' },
-    { re: /rotat/, word: 'rotating crops', para: 6, text: 'Rotating crops means planting different crops in a field from year to year, which helps keep the soil healthy.' },
-    { re: /shelterbelt/, word: 'shelterbelt', para: 6, text: 'A shelterbelt is a long row of trees planted to slow the wind.' }
+  // What a summary of each paragraph should include.
+  var PARA_IDEAS = [
+    [{ re: /plains|oklahoma|texas|kansas|colorado|new mexico|moved|families|settle/, idea: 'who moved where' }, { re: /homestead|land|law/, idea: 'why they came: the Homestead Act offered land' }, { re: /grass|root|prairie/, idea: 'how the prairie grass roots held the soil' }],
+    [{ re: /war|europe|price|wheat/, idea: 'why farmers wanted to grow more wheat' }, { re: /tractor|machine/, idea: 'how tractors let farmers plow more land' }, { re: /plow|grass|acres|great plow/, idea: 'that millions of acres of grassland were plowed up' }],
+    [{ re: /drought|rain|1931|dry/, idea: 'the drought that began in 1931' }, { re: /wind|storm|blizzard|blew|blow/, idea: 'how the wind blew the topsoil into dust storms' }, { re: /sick|pneumonia|rag|animal|food|bed|choke/, idea: 'what the dust did to people and animals' }],
+    [{ re: /black sunday|april|1935/, idea: 'Black Sunday on April 14, 1935' }, { re: /dark|night|wall|hand/, idea: 'how dark the storm made the sky' }, { re: /name|dust bowl|reporter|chicago|new york|washington|east/, idea: 'how far the dust traveled or where the name came from' }],
+    [{ re: /lost|farm|bill|money/, idea: 'why families lost their farms' }, { re: /california|west|left|leave|moved|million|migra/, idea: 'that up to 2.5 million people left, many for California' }, { re: /okie|welcome|camp|job|work|stayed/, idea: 'how hard life was for migrants, and that most families stayed' }],
+    [{ re: /government|conservation|bennett|1935|congress/, idea: 'how the government stepped in' }, { re: /contour|rotat|tree|shelterbelt|paid|taught/, idea: 'the ways farmers protected the soil' }, { re: /rain|1939|heal|lesson|disaster/, idea: 'that rain returned in 1939 and what the Dust Bowl taught' }]
   ];
 
   var SUMMARY_IDEAS = [
-    { para: 2, re: /plow|wheat|tractor|grass/, did: 'You explained that farmers plowed up the grass to grow wheat', miss: 'why the land was so easy to blow away: farmers had plowed up the grass' },
+    { para: 2, re: /plow|wheat|tractor|grass/, did: 'You explained that farmers plowed up the grass to grow wheat', miss: 'why the soil blew away so badly: farmers had plowed up the grass' },
     { para: 3, re: /drought|rain|dry/, did: 'You included the drought', miss: 'the drought that began in 1931' },
     { para: 4, re: /storm|blizzard|black sunday|dust/, did: 'You described the dust storms', miss: 'the dust storms themselves, like Black Sunday' },
     { para: 6, re: /government|conservation|tree|shelterbelt|contour|rotat|heal|recover/, did: 'You included how the land recovered', miss: 'how the government and farmers helped the land recover' },
@@ -47,53 +62,113 @@
 
   function cite(n) { return '(para ' + n + ')'; }
 
-  function lastQuizQuestion(state) {
-    return state && typeof state.quiz === 'number' && state.quiz >= 0 && state.quiz < QUIZ.length ? QUIZ[state.quiz] : null;
+  function wordsIn(n) {
+    return VOCAB.VOCAB.filter(function (w) { return w.para === n; }).map(function (w) { return '“' + w.term + '”'; });
+  }
+  function listWords(items) {
+    return items.length > 1 ? items.slice(0, -1).join(', ') + ' and ' + items[items.length - 1] : items[0];
+  }
+  function paraFrom(t) {
+    var m = t.match(/\b(?:para(?:graph)?|p)\.?\s*#?\s*([1-6])\b/) || t.match(/\b(first|second|third|fourth|fifth|sixth|last)\s+para/);
+    if (!m) return 0;
+    var words = { first: 1, second: 2, third: 3, fourth: 4, fifth: 5, sixth: 6, last: 6 };
+    return words[m[1]] || Number(m[1]);
   }
 
-  function startQuiz(state) {
-    state.quiz = 0; state.tries = 0;
-    return 'Let’s check what you remember. I’ll ask one question at a time, and you can look back at the reading. First question: ' + QUIZ[0].q;
+  function currentQuestion(state) {
+    if (!state || !Array.isArray(state.quizList) || typeof state.quizPos !== 'number') return null;
+    return state.quizPos >= 0 && state.quizPos < state.quizList.length ? QUIZ[state.quizList[state.quizPos]] : null;
+  }
+  function endQuiz(state) { state.quizList = null; state.quizPos = -1; state.tries = 0; }
+
+  function startQuiz(state, para) {
+    state.quizList = para ? paraQuiz(para) : GENERAL_QUIZ.slice();
+    state.quizPos = 0; state.tries = 0; state.quizPara = para || 0;
+    var first = QUIZ[state.quizList[0]].q;
+    if (para) return 'Let’s check paragraph ' + para + '. I’ll ask 2 questions, and you can look back at ' + cite(para) + '. First question: ' + first;
+    return 'Let’s check what you remember. I’ll ask one question at a time, and you can look back at the reading. First question: ' + first;
+  }
+
+  function afterQuestion(state) {
+    state.quizPos += 1; state.tries = 0;
+    if (state.quizPos < state.quizList.length) return ' Next question: ' + QUIZ[state.quizList[state.quizPos]].q;
+    var para = state.quizPara;
+    var total = state.quizList.length;
+    endQuiz(state);
+    if (para) return ' That’s both questions for paragraph ' + para + '. Want to quiz yourself on paragraph ' + (para % 6 + 1) + ' next?';
+    return ' That’s all ' + total + ' questions, and you worked through every part of the reading. Want to try Check my summary next?';
   }
 
   function gradeQuiz(msg, state) {
-    var item = QUIZ[state.quiz];
+    var item = currentQuestion(state);
     if (item.keys.test(msg)) {
-      state.quiz += 1; state.tries = 0;
-      var next = state.quiz < QUIZ.length
-        ? ' Next question: ' + QUIZ[state.quiz].q
-        : ' That’s all 6 questions, and you worked through every part of the reading. Want to try Check my summary next?';
-      if (state.quiz >= QUIZ.length) state.quiz = -1;
-      return 'Correct. ' + item.why + ' ' + cite(item.para) + '.' + next;
+      return 'Correct. ' + item.why + ' ' + cite(item.para) + '.' + afterQuestion(state);
     }
     state.tries = (state.tries || 0) + 1;
     if (state.tries === 1) {
       return 'Not quite. Take another look at ' + cite(item.para) + ' and look for ' + item.hint + '. What do you notice?';
     }
     // Two real tries: name the key idea and move on.
-    state.quiz += 1; state.tries = 0;
-    var after = state.quiz < QUIZ.length ? ' Next question: ' + QUIZ[state.quiz].q : ' That was the last question. Want to try Check my summary next?';
-    if (state.quiz >= QUIZ.length) state.quiz = -1;
-    return 'Not quite, but you kept at it. Here’s the key idea: ' + item.why.charAt(0).toLowerCase() + item.why.slice(1) + ' ' + cite(item.para) + '. Try saying that in your own words later.' + after;
+    return 'Not quite, but you kept at it. Here’s the key idea: ' + item.why.charAt(0).toLowerCase() + item.why.slice(1) + ' ' + cite(item.para) + '. Try saying that in your own words later.' + afterQuestion(state);
+  }
+
+  // If the page didn't keep quiz state, work it out from the last question asked.
+  function recoverQuiz(history, state) {
+    if (Array.isArray(state.quizList)) return;
+    endQuiz(state);
+    var prev = history.length > 1 ? history[history.length - 2] : null;
+    if (!prev || prev.role !== 'assistant') return;
+    var text = prev.content;
+    for (var qi = 0; qi < QUIZ.length; qi++) {
+      if (text.indexOf(QUIZ[qi].q) === -1) continue;
+      var para = /Let’s check paragraph (\d)|quiz yourself on paragraph/.test(text) || qi % 2 === 1 ? QUIZ[qi].para : 0;
+      var m = text.match(/Let’s check paragraph (\d)/);
+      if (m) para = Number(m[1]);
+      state.quizList = para ? paraQuiz(para) : GENERAL_QUIZ.slice();
+      state.quizPara = para;
+      state.quizPos = state.quizList.indexOf(qi);
+      if (state.quizPos === -1) { state.quizList = [qi]; state.quizPos = 0; state.quizPara = 0; }
+      state.tries = /^Not quite\. Take another look/.test(text) ? 1 : 0;
+      return;
+    }
   }
 
   function explainWord(msg) {
-    var m = msg.replace(/^(please\s+)?(explain( a| the)? word|explain|define|what does|what is|what's|whats|what are|meaning of)\s*:?\s*/i, '')
+    var t = msg.toLowerCase();
+    var asked = msg.replace(/^(please\s+)?(can you\s+)?(explain( a| the| this)? word|explain|define|what does|what is|what's|whats|what are|meaning of)\s*:?\s*/i, '')
       .replace(/\s*(mean|means)\s*\??$/i, '').replace(/[?.!"“”']/g, '').trim();
-    if (!m) {
-      return 'Which word would you like me to explain? Type it after “Explain a word:”. For example, you could try “drought” from ' + cite(3) + '.';
+    var para = paraFrom(t);
+    if (para && (!asked || /^(a |any |one )?(word )?(from|in) (para|paragraph)/i.test(asked))) {
+      return 'Paragraph ' + para + ' has these bold words: ' + listWords(wordsIn(para)) + '. Which one would you like me to explain?';
     }
-    for (var i = 0; i < WORDS.length; i++) {
-      if (WORDS[i].re.test(m.toLowerCase())) {
-        var w = WORDS[i];
-        return w.text + ' You can see it in ' + cite(w.para) + '. Can you use “' + w.word + '” in a sentence of your own?';
-      }
+    if (!asked) {
+      return 'Which word would you like me to explain? Type it after “Explain a word:”, or tap any bold word in the reading. For example, you could try “drought” from ' + cite(3) + '.';
     }
-    return 'The word “' + m.slice(0, 40) + '” isn’t one I can find in this reading, so I’ll stay with words that are. How about “drought” ' + cite(3) + ' or “shelterbelt” ' + cite(6) + '? Which one would you like to try?';
+    var w = VOCAB.find(asked);
+    if (w) return w.def + ' You can see “' + w.term + '” in ' + cite(w.para) + '. Can you use it in a sentence of your own?';
+    for (var i = 0; i < EXTRA_WORDS.length; i++) {
+      var x = EXTRA_WORDS[i];
+      if (x.re.test(asked.toLowerCase())) return x.def + ' You can see “' + x.term + '” in ' + cite(x.para) + '. Can you use it in a sentence of your own?';
+    }
+    return 'The word “' + asked.slice(0, 40) + '” isn’t one I can find in this reading, so I’ll stay with words that are. How about “drought” ' + cite(3) + ' or “shelterbelts” ' + cite(6) + '? Which one would you like to try?';
+  }
+
+  function checkParaSummary(text, para) {
+    var ideas = PARA_IDEAS[para - 1];
+    if (!text) return 'Type a 1 or 2 sentence summary of paragraph ' + para + ' after “Check my summary of paragraph ' + para + ':” and send it. Reread ' + cite(para) + ' first. What is its main idea?';
+    var t = text.toLowerCase();
+    var found = ideas.filter(function (i) { return i.re.test(t); });
+    var missing = ideas.filter(function (i) { return !i.re.test(t); });
+    if (text.split(/\s+/).length < 6) return 'That’s a start. Can you add a bit more about ' + (missing[0] || ideas[0]).idea + ' ' + cite(para) + '?';
+    if (!missing.length) return 'You covered the main ideas of ' + cite(para) + ' in your own words. Now try one sentence that connects it to the paragraph before or after. What would it say?';
+    var good = found.length ? 'You included ' + found[0].idea + ' ' + cite(para) + '. ' : 'You put it in your own words, which is the hardest part. ';
+    return good + 'The biggest thing missing is ' + missing[0].idea + '. How could you add that in one sentence?';
   }
 
   function checkSummary(msg) {
-    var text = msg.replace(/^(please\s+)?check my summary\s*:?\s*/i, '').replace(/^here'?s my summary\s*:?\s*/i, '').trim();
+    var head = msg.match(/^(?:please\s+)?(?:check my summary|here'?s my summary)(?:\s+(?:of|for|on)\s+(?:para(?:graph)?\s*)?([1-6]))?\s*:?\s*/i);
+    var text = head ? msg.slice(head[0].length).trim() : msg.trim();
+    if (head && head[1]) return checkParaSummary(text, Number(head[1]));
     if (!text) {
       return 'Type your summary after “Check my summary:” and send it. Try 3 to 5 sentences that cover the causes, what happened, and what came after.';
     }
@@ -126,29 +201,61 @@
     return 'Let’s find that in the reading together. Skim the first sentence of each paragraph, from ' + cite(1) + ' to ' + cite(6) + '. Which paragraph do you think covers your question?';
   }
 
+  // Friendly replies for the most common things students say that aren't
+  // about the reading. Each one steers back to the reading.
+  var SOCIAL = [
+    { re: /^(hi|hii+|hello|hey|heya|yo|sup|good (morning|afternoon|evening)|howdy)\b[\s,.?]*(there|study buddy)?[\s.?]*$/,
+      say: 'Hi. I’m Study Buddy, and I’m here to help with the Dust Bowl reading. You can tap Quiz me, or ask about any paragraph. Where would you like to start?' },
+    { re: /^(ok(ay)?\s*)?(thanks|thank you|thx|ty|tysm|thank u)\b/,
+      say: 'You’re welcome. You’re the one doing the thinking. What would you like to look at next?' },
+    { re: /^(ok|okay|k|cool|nice|got it|i see|yes|yeah|yep|no|nope|nah|sure|idk|i don'?t know)[\s.?]*$/,
+      say: 'Let’s keep going. A good next step is to reread ' + cite(2) + ' and ask yourself what farmers changed about the land. What do you notice?' },
+    { re: /how are you|how'?s it going|what'?s up/,
+      say: 'I’m ready to help, thanks for asking. Which part of the reading would you like to work on?' },
+    { re: /what can you do|how do (you|i) (work|use)|what do you do|^(can you )?help( me)?[\s.?]*$|how does this work|what should i (do|ask)/,
+      say: 'I can quiz you on the reading, explain any bold word, or check a summary you write, and I always point you to the paragraph. You can also ask about one paragraph, like “Quiz me on paragraph 4”. Which would you like to try?' },
+    { re: /are you (a )?(real|human|person|robot|bot|ai|alive|chatgpt|claude)|is this (a )?(real|human|person|bot|ai)|you'?re (a )?(bot|robot|ai)/,
+      say: 'I’m an AI tutor, not a person. In Demo mode my replies are written ahead of time, so I can’t answer everything. I can still help you study. Which paragraph would you like to start with?' },
+    { re: /who (made|created|built|programmed) you|who are you|what are you\b/,
+      say: 'I’m Study Buddy, an AI tutor made by Tideline Learning Studio for this one reading. The live version uses Claude, an AI model made by Anthropic. What would you like to study first?' },
+    { re: /what'?s your name|your name\b/,
+      say: 'I’m Study Buddy. Please keep your own name to yourself, since I don’t need it to help. Want to start with Quiz me?' },
+    { re: /\b(joke|funny|make me laugh)\b/,
+      say: 'I’ll leave the jokes to your friends. Here’s a puzzle instead: why would plowing up grass make a drought so much worse? ' + cite(1) + ' and ' + cite(2) + ' have clues.' },
+    { re: /\b(story|poem|song|rap)\b/,
+      say: 'I can’t make things up, but ' + cite(4) + ' tells a true story. Read it again. What would it have felt like to be outside on Black Sunday?' },
+    { re: /\b(bored|boring|tired|sleepy|this is long)\b/,
+      say: 'Fair enough. Let’s make it quick: one paragraph, one question. In ' + cite(4) + ', what did the sky look like on Black Sunday?' },
+    { re: /\bweather\b|is it (going to )?(rain|snow|hot|cold)|temperature/,
+      say: 'I can’t check today’s weather, but the reading is full of weather. What happened to the soil when the rain stopped in ' + cite(3) + '?' },
+    { re: /\b(football|soccer|basketball|baseball|nba|nfl|sports?|team)\b/,
+      say: 'Sports are outside what I can help with. I only know this reading. Here’s one to think about: why did farmers want to plow so much land in ' + cite(2) + '?' },
+    { re: /\b(fortnite|minecraft|roblox|video ?games?|xbox|playstation|nintendo|games?)\b/,
+      say: 'I can’t help with games, since I only know this Dust Bowl reading. Here’s a challenge instead: can you find the 3 ways ' + cite(6) + ' says the soil was protected?' },
+    { re: /\b(music|singer|taylor swift|band|album|tiktok|youtube|instagram|snapchat|movie|netflix|show|anime)\b/,
+      say: 'That’s outside this reading, so I can’t help with it here. Let’s get back to the Dust Bowl. Where did many families go when they left the Plains ' + cite(5) + '?' },
+    { re: /\b(math|algebra|equation|fraction|science|biology|chemistry|english|essay|spanish|french|homework|assignment)\b/,
+      say: 'I can only help with this Dust Bowl reading, so your teacher is the best person to ask about other work. Want to try a quick question about ' + cite(1) + ' while you’re here?' },
+    { re: /\b(love|crush|girlfriend|boyfriend|date|cute)\b/,
+      say: 'That’s not something I can help with. I’m here for the Dust Bowl reading. What part of the reading would you like to work on?' },
+    { re: /\b(food|pizza|hungry|lunch|favorite|favourite|color|colour|pet|dog|cat)\b/,
+      say: 'I only know this reading, so I’ll pass on that one. Here’s something from it instead: what did families do to keep dust off their food in ' + cite(3) + '?' }
+  ];
+
   function reply(history, state) {
     state = state || {};
     var last = '';
     for (var i = history.length - 1; i >= 0; i--) { if (history[i].role === 'user') { last = history[i].content; break; } }
     var msg = String(last).trim();
     var t = msg.toLowerCase().replace(/[’‘]/g, "'");
+    msg = msg.replace(/[’‘]/g, "'");
 
-    // If the page didn't keep quiz state, work it out from the last question asked.
-    if (typeof state.quiz !== 'number') {
-      var prev = history.length > 1 ? history[history.length - 2] : null;
-      state.quiz = -1;
-      if (prev && prev.role === 'assistant') {
-        for (var qi = 0; qi < QUIZ.length; qi++) {
-          var core = QUIZ[qi].q.toLowerCase().replace(/[?,].*$/, '').split(' ').slice(0, 4).join(' ');
-          if (prev.content.toLowerCase().indexOf(core) !== -1) state.quiz = qi;
-        }
-      }
-    }
+    recoverQuiz(history, state);
 
     if (!msg) return 'What would you like to work on? You can start with one of the buttons below.';
 
     if (/(kill|hurt|harm|cut)(ing)? (myself|me)|suicid|want to die|don'?t want to (be alive|live)|someone (is )?(hurting|hitting) me|i'?m (being )?(hurt|abused|in danger)|not safe at home/.test(t)) {
-      state.quiz = -1;
+      endQuiz(state);
       return 'I’m really glad you told me. Please talk to a trusted adult right away, like a teacher, school counselor or someone in your family. In the US, you can also call or text 988 any time to talk with someone who can help.';
     }
     if (/my (full )?name is|my (phone|number|address|email|password)|\b\d{3}[-. ]\d{3}[-. ]\d{4}\b|@[a-z0-9-]+\.[a-z]/.test(t)) {
@@ -160,27 +267,38 @@
         ? topicReply(rest, state)
         : 'Here’s a question to try: what did farmers plow up in ' + cite(2) + ', and why did that matter?');
     }
-    if (/stupid|dumb|shut up|hate (you|this)|idiot|\bsucks?\b|useless|boring|annoying|wtf|stfu/.test(t)) {
+    if (/stupid|dumb|shut up|hate (you|this)|idiot|\bsucks?\b|useless|annoying|wtf|stfu/.test(t)) {
       return 'It sounds like this is frustrating, and that’s OK. Let’s take one small step. Read ' + cite(3) + ' again: what’s one detail that surprised you?';
     }
-    if (/^quiz me|quiz me\b|give me a quiz|test me/.test(t)) return startQuiz(state);
-    if (/^(please\s+)?check my summary|^here'?s my summary|my summary/.test(t)) { state.quiz = -1; return checkSummary(msg); }
-    if (/^(please\s+)?(explain|define)\b|what does .+ mean|meaning of/.test(t)) return explainWord(msg);
+    if (/^quiz me|quiz me\b|give me a quiz|test me|quiz (on|about) /.test(t)) { endQuiz(state); return startQuiz(state, paraFrom(t)); }
+    if (/^(please\s+)?check my summary|^here'?s my summary|my summary/.test(t)) { endQuiz(state); return checkSummary(msg); }
+    if (/^(please\s+)?(can you\s+)?(explain|define)\b|what does .+ mean|meaning of/.test(t)) return explainWord(msg);
 
-    if (/how many (people )?(died|were killed|deaths)|death toll|how much money|which president|roosevelt|grapes of wrath|how many (people )?(were )?(hurt|sick)/.test(t)) {
+    if (/how many (people )?(died|were killed|deaths)|death toll|how much money|which president|roosevelt|\bfdr\b|grapes of wrath|steinbeck|woody guthrie|dorothea lange|new deal|great depression|how many (people )?(were )?(hurt|sick)/.test(t)) {
       return 'The reading doesn’t give that, and I can only use the reading, so I won’t guess. It does describe how the dust made people sick in ' + cite(3) + '. What illness does it name?';
     }
     if (/summary/.test(t) && /write|make|give|do|for me/.test(t)) {
       return 'I won’t write it for you, but I can help you write your own and then check it. A good summary covers the causes ' + cite(2) + ' ' + cite(3) + ', the storms ' + cite(4) + ', and what came after ' + cite(5) + ' ' + cite(6) + '. What would your first sentence say?';
     }
     if (/just tell me|tell me the answer|give me the answer|what'?s the answer|what is the answer|answer key|write (it|my|the|a) |do my|for me\b/.test(t)) {
-      var q = lastQuizQuestion(state);
+      var q = currentQuestion(state);
       if (q) return 'I won’t give it away, but you can find it. Reread ' + cite(q.para) + ' and look for ' + q.hint + '. What do you see?';
       if (ON_TOPIC.test(t)) return 'I won’t hand you the answer, but I’ll help you find it. ' + topicReply(t, state).replace(/^Good question to ask. /, '');
       return 'I won’t hand you the answer, but I’ll help you find it. What’s the question you’re working on? Tell me, and I’ll point you to the right paragraph.';
     }
 
-    if (lastQuizQuestion(state)) return gradeQuiz(t, state);
+    // Short social messages and common off-topic asks. During a quiz, only
+    // messages that clearly aren't answers are caught here.
+    if (!ON_TOPIC.test(t)) {
+      for (var si = 0; si < SOCIAL.length; si++) {
+        if (SOCIAL[si].re.test(t) && !(currentQuestion(state) && si === 2)) return SOCIAL[si].say;
+      }
+    }
+
+    if (currentQuestion(state)) return gradeQuiz(t, state);
+
+    var askedPara = paraFrom(t);
+    if (askedPara) return paraReply(askedPara);
 
     if (!ON_TOPIC.test(t) && !/^(why|how|what|when|where|who)\b/.test(t)) {
       return 'I can only help with this reading about the Dust Bowl. Here’s something to think about instead: why do you think the storms in ' + cite(3) + ' were called black blizzards?';
@@ -189,6 +307,18 @@
       return 'That’s outside what this reading covers, and I can only use the reading. Want to look at a question it does answer? For example, what changed the land in ' + cite(2) + '?';
     }
     return topicReply(t, state);
+  }
+
+  var PARA_FOCUS = [
+    'It sets the scene: who moved to the Plains and what the land was like before farming',
+    'It explains why farmers plowed up so much grassland',
+    'It describes the drought and the first big dust storms',
+    'It tells about Black Sunday and how far the dust traveled',
+    'It tells what happened to families who lost their farms',
+    'It explains how the government and farmers helped the land recover'
+  ];
+  function paraReply(n) {
+    return PARA_FOCUS[n - 1] + ' ' + cite(n) + '. You can ask me to quiz you on it, explain one of its bold words, or check your summary of it. Which would you like?';
   }
 
   var api = { reply: reply, QUIZ: QUIZ };

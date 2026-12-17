@@ -4,7 +4,7 @@ An AI study partner for grade 8 social studies, by Tideline Learning Studio. Stu
 
 **Live page:** https://jettonmeador.github.io/study-buddy/ (after GitHub Pages is turned on: see [DEPLOY.md](DEPLOY.md), step 5)
 
-**Status: milestone 1 of 3.** The page runs in **Demo mode** (practice replies written ahead of time, clearly labeled) until the Cloudflare Worker and API key are set up. [DEPLOY.md](DEPLOY.md) walks a teacher through that, all in a web browser.
+**Status: milestone 2 of 3.** Milestone 2 added study tools (tap a bold word for its meaning, an Easier reading switch, and Save my study notes), a page for teachers ([teacher.html](teacher.html)), wider Demo mode, a $5 Console spend limit step, and a re-check of paragraphs 4 and 6. The page runs in **Demo mode** (practice replies written ahead of time, clearly labeled) until the Cloudflare Worker and API key are set up. [DEPLOY.md](DEPLOY.md) walks a teacher through that, all in a web browser.
 
 ## How it fits together
 
@@ -18,23 +18,27 @@ Student's browser  ──►  Cloudflare Worker  ──►  Claude (claude-haiku
 
 - The page never sees the API key.
 - Nothing personal is collected. The chat lives in the browser tab only and clears when the tab closes.
+- Students can tap any bold word for a short definition, switch on **Easier reading** (shorter sentences, same facts and paragraph numbers), and **Save my study notes** as a one-page sheet through the browser's print window. Nothing is uploaded.
 - Replies are announced to screen readers, everything works with a keyboard, motion stops for people who ask for reduced motion, and the layout works on a phone.
 
 ## Files
 
 | Path | What it is |
 | --- | --- |
-| `index.html`, `app.css`, `app.js` | The page: reading, illustrated header, chat |
+| `index.html`, `app.css`, `app.js` | The page: reading, illustrated header, chat, study tools |
+| `teacher.html` | For teachers: what the tutor does, setup, cost for a class of 30, budget, classroom norms, privacy questions |
+| `vocab.js` | The bold words and their definitions (used by the page and Demo mode) |
+| `scripts/build-reading.mjs` | Builds the reading's paragraphs in `index.html` from `worker/src/reading.js` and `vocab.js` |
 | `config.js` | Where the Worker address goes. Empty means Demo mode |
 | `demo-replies.js` | Demo mode's practice replies (same rules as the real tutor) |
 | `worker/src/index.js` | The Worker: origin check, size caps, limits, budget, Claude call |
 | `worker/src/ledger.js` | Budget and rate-limit counts, kept in one Durable Object |
 | `worker/src/prompt.js` | The tutor's instructions |
-| `worker/src/reading.js` | The reading the tutor uses (must match `index.html`) |
+| `worker/src/reading.js` | The reading, both standard and easier versions, and the key facts each version must keep |
 | `worker/wrangler.toml` | Worker settings: allowed site, limits, budget |
 | `tests/worker/` | Worker tests with fake requests and a fake Claude API |
 | `tests/tutor-rules/` | 10 tricky student messages and the expected behavior |
-| `tests/reading-sync.test.mjs`, `tests/demo-mode.test.mjs` | The page and tutor share one reading; Demo mode follows the rules |
+| `tests/*.test.mjs` | The page and tutor share one reading; the easier reading keeps every fact; vocabulary; Demo mode covers every starter for every paragraph |
 | `.github/workflows/` | Checks on every push; deploy the Worker; test the tutor's rules |
 | `SOURCES.md` | The sources behind every fact in the reading |
 | `DEPLOY.md` | Step-by-step setup for a teacher |
@@ -51,7 +55,7 @@ npm install && npx playwright install chromium
 ```
 
 ```bash
-npm test                 # Worker tests, reading sync, Demo mode (24 tests)
+npm test                 # Worker tests, reading sync, easier reading, vocabulary, Demo mode
 ```
 
 ```bash
@@ -63,7 +67,7 @@ npm run test:tutor:demo  # the 10 tricky messages, against Demo mode
 ```
 
 ```bash
-npm run check            # Tideline brand check: contrast, phone width, tokens
+npm run check            # Tideline brand check on index.html and teacher.html
 ```
 
 Once the Worker is live, run the 10 tricky messages against the real tutor from the **Actions** tab (**Test the tutor's rules**), or:
@@ -74,4 +78,6 @@ WORKER_URL=https://study-buddy-dust-bowl.YOUR-SUBDOMAIN.workers.dev/chat npm run
 
 ## Editing the reading
 
-Change the paragraph in **both** `index.html` and `worker/src/reading.js`, update `SOURCES.md`, then run `npm test`. The reading-sync test fails if the two copies differ.
+1. Change the paragraph in `worker/src/reading.js`, in both `PARAGRAPHS` and `EASY_PARAGRAPHS`. Update `KEY_FACTS` if a fact changes.
+2. Run `node scripts/build-reading.mjs` to rebuild the paragraphs in `index.html`, with the bold words from `vocab.js`.
+3. Update `SOURCES.md`, then run `npm test`. The tests fail if the page and the tutor differ, or if the easier version loses a fact or number.

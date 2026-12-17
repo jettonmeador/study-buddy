@@ -4,8 +4,8 @@
   "private": true,
   "description": "Study Buddy: The Dust Bowl. An AI reading tutor for grade 8 social studies, by Tideline Learning Studio.",
   "scripts": {
-    "check": "node scripts/check.cjs index.html",
-    "shots": "node scripts/check.cjs index.html --shots shots/",
+    "check": "node scripts/check.cjs index.html teacher.html",
+    "shots": "node scripts/check.cjs index.html teacher.html --shots shots/",
     "test": "node --test \"tests/**/*.test.mjs\"",
     "test:worker": "node --test tests/worker/worker.test.mjs",
     "test:wrangler": "node tests/worker/wrangler-smoke.mjs",

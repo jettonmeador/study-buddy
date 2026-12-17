@@ -18,6 +18,8 @@ export async function startFakeClaude() {
       res.end(JSON.stringify(body));
     };
     if (state.mode === 'error') return send(500, { type: 'error', error: { type: 'api_error', message: 'boom' } });
+    if (state.mode === 'tier_cap') return send(429, { type: 'error', error: { type: 'rate_limit_error', message: 'You have reached your API usage limits: your organization has crossed its monthly API usage threshold, set based on your organization\'s API tier. You will regain access on 2027-01-01 at 00:00 UTC.', details: { error_code: 'enforced_spend_limit_reached' } } });
+    if (state.mode === 'spend_limit') return send(400, { type: 'error', error: { type: 'invalid_request_error', message: 'You have reached your specified API usage limits. You will regain access on 2027-01-01 at 00:00 UTC.' } });
     const base = {
       id: 'msg_test', type: 'message', role: 'assistant', model: 'claude-haiku-5-5',
       stop_sequence: null,

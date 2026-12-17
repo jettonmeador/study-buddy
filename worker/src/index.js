@@ -221,6 +221,12 @@ async function handleChat(request, env, origin) {
     await ledgerCall(env, '/settle', { estimateUsd, actualUsd: 0, nowMs });
     const status = err instanceof Anthropic.APIError && err.status ? err.status : 'network';
     console.log(JSON.stringify({ event: 'claude_error', status })); // no student text
+    // The monthly spend limit in the Claude Console has been reached: a limit
+    // you set (400) or your usage tier's cap (429). Show students the same calm
+    // "resting" message as the daily budget.
+    if ((status === 400 || status === 429) && /reached your (specified )?(workspace )?API usage limits|enforced_spend_limit_reached/i.test(String(err.message))) {
+      return fail('budget', 503, origin);
+    }
     return fail('upstream', 502, origin);
   }
 

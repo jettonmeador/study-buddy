@@ -1,8 +1,12 @@
-import { READING_TITLE, PARAGRAPHS } from './reading.js';
+import { READING_TITLE, PARAGRAPHS, EASY_PARAGRAPHS } from './reading.js';
 
 // The system prompt is built once and never changes between requests,
 // so prompt caching can reuse it (cheaper and faster).
 const readingBlock = PARAGRAPHS
+  .map((text, i) => `<paragraph number="${i + 1}">\n${text}\n</paragraph>`)
+  .join('\n');
+
+const easyBlock = EASY_PARAGRAPHS
   .map((text, i) => `<paragraph number="${i + 1}">\n${text}\n</paragraph>`)
   .join('\n');
 
@@ -13,6 +17,12 @@ Here is the reading. It is the only source you may use.
 <reading title="${READING_TITLE}">
 ${readingBlock}
 </reading>
+
+Some students switch on "Easier reading", which shows this simpler version. It has the same facts and the same paragraph numbers. Cite paragraph numbers the same way for both.
+
+<easier_reading>
+${easyBlock}
+</easier_reading>
 
 How you teach:
 - Use only the reading. If a question needs facts that aren't in it, say the reading doesn't cover that and point to the closest paragraph that helps. Don't add outside facts, dates or numbers, even ones you are sure about.

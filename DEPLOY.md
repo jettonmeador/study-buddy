@@ -2,7 +2,7 @@
 
 Study Buddy works in **Demo mode** until you finish these steps. Demo mode uses practice replies written ahead of time, so you can share the page now. These steps connect it to Claude, the AI model, through a small Cloudflare Worker that keeps your API key private and protects your budget.
 
-**Time:** about 30 minutes. **Cost:** Cloudflare's free plan is enough. Claude Haiku 5.5 costs a fraction of a cent per student message, and the Worker stops all requests once the daily budget ($1.00 to start) is used.
+**Time:** about 30 minutes. **Cost:** Cloudflare's free plan is enough. Claude Haiku 5.5 costs a fraction of a cent per student message. The Worker stops all requests once the daily budget ($1.00 to start) is used, and a $5 monthly spend limit in the Claude Console (step 1b) backs it up. See `teacher.html` for a cost estimate for a class of 30.
 
 **You can do everything in a web browser**, including on a Chromebook. No terminal is needed.
 
@@ -26,11 +26,28 @@ The daily budget resets at midnight UTC (7 pm Eastern, 4 pm Pacific in winter).
 
 ## Step 1. Get a Claude API key
 
-1. Go to **console.anthropic.com** and create an account. This is separate from a claude.ai account.
-2. Open **Settings → Billing** and add credit. $5 is plenty to start.
-3. Open **Settings → Limits** and set a **monthly spend limit**, for example $10. This is a second safety net on top of the Worker's daily budget.
-4. Open **Settings → API keys** and choose **Create key**. Name it `study-buddy`.
-5. Copy the key (it starts with `sk-ant-`). You'll paste it in step 3. Don't put it anywhere else: not in the page, not in an email, not in a document.
+1. Go to the **Claude Console** at **platform.claude.com** and create an account. This is separate from a claude.ai account.
+2. On the Console's **Billing** page, add credit. $5 is plenty to start.
+3. Open the **API keys** page (**platform.claude.com/keys/api-keys**) and click **Create key**. If the dialog first offers other ways to connect, click **Somewhere else** or **Continue with an API key**.
+   - **Name:** `study-buddy`.
+   - **Expires:** pick a date after the end of your school year. You can't change it later.
+   - **Linked account:** your name, marked **(you)**.
+   - **Scope:** your default workspace. Don't choose **Organization**.
+4. Copy the key (it starts with `sk-ant-`). The Console shows it only once. You'll paste it in step 3. Don't put it anywhere else: not in the page, not in an email, not in a document.
+
+## Step 1b. Set a $5 monthly spend limit
+
+This is a second safety net on top of the Worker's $1.00 daily budget. Even if something goes wrong with the Worker, Anthropic stops all API use once the month's spending reaches $5.
+
+1. Go to **Spend limits** in the Claude Console: **platform.claude.com/spending/spend-limits**.
+2. Next to your organization's **Monthly spend limit**, click **Adjust limit** or **Set limit**.
+3. Enter **5** and save.
+
+**What happens at the limit:** Anthropic refuses new requests until the 1st of next month (00:00 UTC), or until you raise the limit. Students see the same calm message as the daily budget: "Study Buddy is resting for today." Nothing breaks, and the reading still works.
+
+**Is $5 enough?** For most classes, yes. One class period of 30 students costs about 5 to 26 cents. $5 covers roughly 19 class periods at the heaviest use and 50 or more at typical use. The page for teachers (`teacher.html`) shows the full estimate. If you use Study Buddy every day with several classes, raise the limit to $10 or $15.
+
+These steps match Anthropic's documentation as of 17 December 2026 ([Spend limits](https://platform.claude.com/docs/en/api/rate-limits#spend-limits), [Get your Claude API key](https://platform.claude.com/docs/en/get-api-key)). If a button has moved, search the Console for "spend limits".
 
 ## Step 2. Set up Cloudflare
 
@@ -105,7 +122,7 @@ If your page ever moves to a different address (a custom domain, say), add it to
 ## Turning it off
 
 - **Back to Demo mode:** set `workerUrl: ''` in `config.js`.
-- **Stop all AI use right away:** in Cloudflare, open **Workers & Pages → study-buddy-dust-bowl → Settings** and delete the Worker. Or, in the Anthropic Console, delete the API key.
+- **Stop all AI use right away:** in Cloudflare, open **Workers & Pages → study-buddy-dust-bowl → Settings** and delete the Worker. Or, in the Claude Console, delete the API key on the API keys page.
 
 ## If something goes wrong
 
@@ -117,8 +134,8 @@ If your page ever moves to a different address (a custom domain, say), add it to
 | `/health` shows `"keySet":false` | Add the `ANTHROPIC_API_KEY` secret and deploy again. |
 | Students see "This tutor only works on the Study Buddy page" | The page address doesn't match `ALLOWED_ORIGINS`. |
 | Students see "Study Buddy couldn't answer just now" | Check that your Anthropic account has credit and the key is still active. |
-| Students see "Study Buddy is resting for today" | The daily budget is used up. It resets at midnight UTC, or raise `DAILY_BUDGET_USD`. |
-| A whole class sees "Your school is sending a lot of messages" | Raise `NETWORK_MESSAGES_PER_HOUR`. A class of 30 sending 10 messages each in an hour is 300. |
+| Students see "Study Buddy is resting for today" | The daily budget is used up (it resets at midnight UTC; or raise `DAILY_BUDGET_USD`), or the Console's monthly spend limit is reached (raise it on the Spend limits page, step 1b). |
+| A whole class sees "Your school is sending a lot of messages" | Raise `NETWORK_MESSAGES_PER_HOUR`. A class of 30 sending 10 messages each in an hour is 300; 20 each is 600. |
 
 ## For people who use a terminal
 
